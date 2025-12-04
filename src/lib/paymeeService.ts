@@ -14,7 +14,7 @@ interface PaymeeInitRequest {
   phone?: string;
   // return_url: string;
   // cancel_url: string;
-  // webhook_url?: string;
+  webhook_url?: string;
   order_id?: string;
 }
 
@@ -100,6 +100,7 @@ export async function initiatePayment(
     // return_url: `${import.meta.env.VITE_APP_URL}/checkout/success`,
     // cancel_url: `${import.meta.env.VITE_APP_URL}/checkout/cancel`,
     // webhook_url: `${import.meta.env.VITE_APP_URL}/api/payment/webhook`,
+    webhook_url: "https://example.com",
     order_id: orderId,
   };
 
@@ -119,6 +120,7 @@ export async function initiatePayment(
 
     const data: PaymeeInitResponse = await response.json();
 
+    console.log(data)
     if (!data.status) {
       throw new Error(data.message || "Payment initialization failed");
     }
