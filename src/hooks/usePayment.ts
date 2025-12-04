@@ -1,10 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getPayment,
+  getPaymentByProviderRef,
   getUserPayments,
   listPayments,
   createPayment,
   updatePaymentStatus,
+  completePaymentAndUnlockCourses,
   retryPayment,
   getPaymentStats,
   type PaymentListOptions,
@@ -37,6 +39,18 @@ export function usePayment(paymentId: string | undefined) {
     queryKey: paymentKeys.detail(paymentId ?? ""),
     queryFn: () => getPayment(paymentId!),
     enabled: !!paymentId,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+}
+
+/**
+ * Hook to get a payment by provider reference (Paymee token)
+ */
+export function usePaymentByProviderRef(providerRef: string | undefined) {
+  return useQuery({
+    queryKey: [...paymentKeys.all, "providerRef", providerRef] as const,
+    queryFn: () => getPaymentByProviderRef(providerRef!),
+    enabled: !!providerRef,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 }
@@ -155,6 +169,39 @@ export function useRetryPayment() {
       // Invalidate all payments list
       queryClient.invalidateQueries({
         queryKey: paymentKeys.lists(),
+      });
+    },
+  });
+}
+
+/**
+ * Hook to complete payment and unlock courses
+ */
+export function useCompletePayment() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      paymentId,
+      providerRef,
+      rawResponse,
+    }: {
+      paymentId: string;
+      providerRef: string;
+      rawResponse?: Record<string, unknown>;
+    }) => completePaymentAndUnlockCourses(paymentId, providerRef, rawResponse),
+    onSuccess: (_result, variables) => {
+      // Invalidate the specific payment
+      queryClient.invalidateQueries({
+        queryKey: paymentKeys.detail(variables.paymentId),
+      });
+      // Invalidate all payments list
+      queryClient.invalidateQueries({
+        queryKey: paymentKeys.lists(),
+      });
+      // Invalidate stats
+      queryClient.invalidateQueries({
+        queryKey: paymentKeys.stats(),
       });
     },
   });

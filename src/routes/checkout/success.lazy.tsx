@@ -15,8 +15,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { checkPaymentStatus } from "@/lib/paymeeService";
 import { useAuth } from "@/hooks/useAuth";
-import { useUpdatePaymentStatus } from "@/hooks/usePayment";
-import type { PaymentStatus } from "@/types";
+import { useCompletePayment } from "@/hooks/usePayment";
+import { getPaymentByProviderRef } from "@/features/payments/paymentService";
 
 export const Route = createLazyFileRoute("/checkout/success")({
   component: CheckoutSuccessPage,
@@ -32,7 +32,7 @@ function CheckoutSuccessPage() {
   const search = useSearch({
     from: "/checkout/success",
   }) as PaymentSearchParams;
-  const updatePaymentStatusMutation = useUpdatePaymentStatus();
+  const completePaymentMutation = useCompletePayment();
 
   const [isVerifying, setIsVerifying] = useState(true);
   const [_paymentVerified, setPaymentVerified] = useState(false);
@@ -43,8 +43,9 @@ function CheckoutSuccessPage() {
     const verifyPayment = async () => {
       const token = search?.token;
       const paymentRef = search?.payment_ref;
+      const paymeeToken = token || paymentRef;
 
-      if (!token && !paymentRef) {
+      if (!paymeeToken) {
         // No token means direct access - assume success for demo
         setPaymentVerified(true);
         setIsVerifying(false);
@@ -53,26 +54,27 @@ function CheckoutSuccessPage() {
 
       try {
         // Check payment status with Paymee
-        const status = await checkPaymentStatus(token || paymentRef || "");
+        const status = await checkPaymentStatus(paymeeToken);
 
         if (status.success) {
           setPaymentVerified(true);
           setTransactionId(status.transactionId ?? null);
 
-          // If user is logged in, create/update payment record
-          if (user?.id && paymentRef) {
-            try {
-              await updatePaymentStatusMutation.mutateAsync({
-                paymentId: paymentRef,
-                status: "success" as PaymentStatus,
-                ...(status.transactionId
-                  ? { providerReference: status.transactionId }
-                  : {}),
+          // Find the payment record by provider ref and complete it
+          try {
+            const payment = await getPaymentByProviderRef(paymeeToken);
+
+            if (payment && payment.status === "pending") {
+              // Complete payment and unlock courses
+              await completePaymentMutation.mutateAsync({
+                paymentId: payment.id,
+                providerRef: status.transactionId || paymeeToken,
+                rawResponse: { paymeeStatus: status },
               });
-            } catch (paymentError) {
-              console.error("Failed to update payment record:", paymentError);
-              // Don't fail the whole flow if payment record update fails
             }
+          } catch (paymentError) {
+            console.error("Failed to complete payment record:", paymentError);
+            // Don't fail the whole flow if payment record update fails
           }
         } else {
           setError(status.error || "Payment verification failed");
@@ -86,12 +88,7 @@ function CheckoutSuccessPage() {
     };
 
     verifyPayment();
-  }, [
-    search?.token,
-    search?.payment_ref,
-    user?.id,
-    updatePaymentStatusMutation,
-  ]);
+  }, [search?.token, search?.payment_ref, user?.id, completePaymentMutation]);
 
   if (isVerifying) {
     return (

@@ -258,7 +258,7 @@ export type CreateCertificateInput = Omit<
 // Payment
 // ============================================
 
-export type PaymentStatus = "pending" | "success" | "failed";
+export type PaymentStatus = "pending" | "success" | "failed" | "cancelled";
 
 export interface Payment extends BaseDocument {
   userId: string;

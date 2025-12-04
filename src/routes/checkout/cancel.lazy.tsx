@@ -1,15 +1,50 @@
-import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { createLazyFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { XCircle, ShoppingCart, ArrowLeft, HelpCircle } from "lucide-react";
+import { useEffect } from "react";
 import { PublicLayout } from "@/components/layouts/PublicLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useUpdatePaymentStatus } from "@/hooks/usePayment";
+import { getPaymentByProviderRef } from "@/features/payments/paymentService";
 
 export const Route = createLazyFileRoute("/checkout/cancel")({
   component: CheckoutCancelPage,
 });
 
+interface PaymentSearchParams {
+  token?: string;
+  payment_ref?: string;
+}
+
 function CheckoutCancelPage() {
+  const search = useSearch({
+    from: "/checkout/cancel",
+  }) as PaymentSearchParams;
+  const updatePaymentStatus = useUpdatePaymentStatus();
+
+  // Update payment status to cancelled if token is provided
+  useEffect(() => {
+    const cancelPayment = async () => {
+      const token = search?.token || search?.payment_ref;
+      if (!token) return;
+
+      try {
+        const payment = await getPaymentByProviderRef(token);
+        if (payment && payment.status === "pending") {
+          await updatePaymentStatus.mutateAsync({
+            paymentId: payment.id,
+            status: "cancelled",
+          });
+        }
+      } catch (error) {
+        console.error("Failed to cancel payment:", error);
+      }
+    };
+
+    cancelPayment();
+  }, [search?.token, search?.payment_ref, updatePaymentStatus]);
+
   return (
     <PublicLayout>
       <div className="min-h-[60vh] flex items-center justify-center p-4">
@@ -19,7 +54,7 @@ function CheckoutCancelPage() {
           className="max-w-lg w-full"
         >
           <Card className="text-center overflow-hidden">
-            <div className="bg-gradient-to-r from-slate-500 to-slate-600 py-6">
+            <div className="bg-linear-to-r from-slate-500 to-slate-600 py-6">
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}

@@ -23,6 +23,7 @@ import {
   useValidatePromotionCode,
   useIncrementPromotionUsage,
 } from "@/hooks/usePromotion";
+import { useCreatePayment } from "@/hooks/usePayment";
 import { initiatePayment } from "@/lib/paymeeService";
 import { formatPrice } from "@/utils/currency";
 import {
@@ -41,6 +42,7 @@ function CheckoutPage() {
   const { user } = useAuth();
   const validateCoupon = useValidatePromotionCode();
   const incrementPromoUsage = useIncrementPromotionUsage();
+  const createPayment = useCreatePayment();
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState("");
@@ -139,6 +141,36 @@ function CheckoutPage() {
       const paymentResult = await initiatePayment(paymentParams);
 
       if (paymentResult.paymentUrl) {
+        const courseIds = cart.map((item) => item.courseId);
+        try {
+          const paymentData: Parameters<typeof createPayment.mutateAsync>[0] = {
+            userId: user.id,
+            userEmail: user.email,
+            courseIds,
+            amount: finalTotal,
+            originalAmount: subtotal,
+            currency: "TND",
+            status: "pending",
+            providerRef: paymentResult.token,
+          };
+
+          // Only add optional properties if they have values
+          if (discount > 0) {
+            paymentData.discountAmount = discount;
+          }
+          if (appliedCoupon?.promotionId) {
+            paymentData.promotionId = appliedCoupon.promotionId;
+          }
+          if (appliedCoupon?.code) {
+            paymentData.promotionCode = appliedCoupon.code;
+          }
+
+          await createPayment.mutateAsync(paymentData);
+        } catch (paymentErr) {
+          console.error("Failed to create payment record:", paymentErr);
+          // Continue with checkout even if payment record fails
+        }
+
         // Increment promotion usage if a coupon was applied
         if (appliedCoupon?.promotionId) {
           try {

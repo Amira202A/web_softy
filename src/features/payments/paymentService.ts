@@ -66,6 +66,31 @@ export async function getPayment(paymentId: string): Promise<Payment | null> {
 }
 
 /**
+ * Get a payment by provider reference (Paymee token)
+ */
+export async function getPaymentByProviderRef(
+  providerRef: string
+): Promise<Payment | null> {
+  const q = query(
+    collection(db, COLLECTIONS.PAYMENTS),
+    where("providerRef", "==", providerRef),
+    limit(1)
+  );
+
+  const snapshot = await getDocs(q);
+
+  if (snapshot.empty) {
+    return null;
+  }
+
+  const docSnap = snapshot.docs[0];
+  return {
+    id: docSnap.id,
+    ...docSnap.data(),
+  } as Payment;
+}
+
+/**
  * List payments with filtering and pagination
  */
 export async function listPayments(
