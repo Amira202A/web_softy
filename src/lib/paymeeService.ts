@@ -12,8 +12,8 @@ interface PaymeeInitRequest {
   last_name: string;
   email: string;
   phone?: string;
-  // return_url: string;
-  // cancel_url: string;
+  return_url: string;
+  cancel_url: string;
   webhook_url?: string;
   order_id?: string;
 }
@@ -97,8 +97,8 @@ export async function initiatePayment(
     first_name: firstName,
     last_name: lastName,
     email: userEmail,
-    // return_url: `${import.meta.env.VITE_APP_URL}/checkout/success`,
-    // cancel_url: `${import.meta.env.VITE_APP_URL}/checkout/cancel`,
+    return_url: `${import.meta.env.VITE_APP_URL}/checkout/success`,
+    cancel_url: `${import.meta.env.VITE_APP_URL}/checkout/cancel`,
     // webhook_url: `${import.meta.env.VITE_APP_URL}/api/payment/webhook`,
     webhook_url: "https://example.com",
     order_id: orderId,
