@@ -19,7 +19,10 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/hooks/useAuth";
-import { useValidatePromotionCode } from "@/hooks/usePromotion";
+import {
+  useValidatePromotionCode,
+  useIncrementPromotionUsage,
+} from "@/hooks/usePromotion";
 import { initiatePayment } from "@/lib/paymeeService";
 import { formatPrice } from "@/utils/currency";
 import {
@@ -37,6 +40,7 @@ function CheckoutPage() {
   const { cart, removeFromCart, clearCart, total } = useCart();
   const { user } = useAuth();
   const validateCoupon = useValidatePromotionCode();
+  const incrementPromoUsage = useIncrementPromotionUsage();
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState("");
@@ -126,13 +130,25 @@ function CheckoutPage() {
         userId: user.id,
       };
 
-      if (discount > 0) {
+      if (discount > 0 && appliedCoupon) {
         paymentParams.discountAmount = discount;
+        paymentParams.promotionId = appliedCoupon.promotionId;
+        paymentParams.promotionCode = appliedCoupon.code;
       }
 
       const paymentResult = await initiatePayment(paymentParams);
 
       if (paymentResult.paymentUrl) {
+        // Increment promotion usage if a coupon was applied
+        if (appliedCoupon?.promotionId) {
+          try {
+            await incrementPromoUsage.mutateAsync(appliedCoupon.promotionId);
+          } catch (promoErr) {
+            console.error("Failed to increment promotion usage:", promoErr);
+            // Don't block checkout if this fails
+          }
+        }
+
         // Clear cart after successful payment initiation
         await clearCart();
         // Redirect to Paymee payment page

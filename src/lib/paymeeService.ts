@@ -12,9 +12,9 @@ interface PaymeeInitRequest {
   last_name: string;
   email: string;
   phone?: string;
-  return_url: string;
-  cancel_url: string;
-  webhook_url?: string;
+  // return_url: string;
+  // cancel_url: string;
+  // webhook_url?: string;
   order_id?: string;
 }
 
@@ -62,6 +62,8 @@ export interface InitiatePaymentParams {
   courses: Course[];
   totalAmount: number;
   discountAmount?: number;
+  promotionId?: string;
+  promotionCode?: string;
   promotion?: Promotion;
   userEmail: string;
   userName: string;
@@ -95,9 +97,9 @@ export async function initiatePayment(
     first_name: firstName,
     last_name: lastName,
     email: userEmail,
-    return_url: `${import.meta.env.VITE_APP_URL}/checkout/success`,
-    cancel_url: `${import.meta.env.VITE_APP_URL}/checkout/cancel`,
-    webhook_url: `${import.meta.env.VITE_APP_URL}/api/payment/webhook`,
+    // return_url: `${import.meta.env.VITE_APP_URL}/checkout/success`,
+    // cancel_url: `${import.meta.env.VITE_APP_URL}/checkout/cancel`,
+    // webhook_url: `${import.meta.env.VITE_APP_URL}/api/payment/webhook`,
     order_id: orderId,
   };
 

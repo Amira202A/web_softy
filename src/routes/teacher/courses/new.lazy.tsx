@@ -36,8 +36,15 @@ import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCreateCourse } from "@/hooks/useCourse";
 import { useCreateModule } from "@/hooks/useModule";
+import { useCreateContent } from "@/hooks/useContent";
+import { useCreateQuiz } from "@/hooks/useQuiz";
 import { uploadCourseThumbnail } from "@/lib/storageService";
-import type { CourseLevel, CreateCourseInput } from "@/types";
+import type {
+  CourseLevel,
+  CreateCourseInput,
+  CreateQuizInput,
+  Question,
+} from "@/types";
 
 export const Route = createLazyFileRoute("/teacher/courses/new")({
   component: NewCoursePage,
@@ -79,6 +86,8 @@ function NewCoursePage() {
   const { user } = useAuth();
   const createCourseMutation = useCreateCourse();
   const createModuleMutation = useCreateModule();
+  const createContentMutation = useCreateContent();
+  const createQuizMutation = useCreateQuiz();
 
   const [activeTab, setActiveTab] = useState<
     "basic" | "curriculum" | "pricing"
@@ -348,17 +357,95 @@ function NewCoursePage() {
       // Create the course
       const courseId = await createCourseMutation.mutateAsync(courseData);
 
-      // Create modules for the course
+      // Create modules for the course with their lessons
       const validModules = modules.filter((m) => m.title.trim());
       for (let i = 0; i < validModules.length; i++) {
         const module = validModules[i];
-        await createModuleMutation.mutateAsync({
+
+        // Create the module and get its ID
+        const moduleId = await createModuleMutation.mutateAsync({
           courseId,
           title: module.title,
           description: "",
           order: i,
           contentIds: [],
         });
+
+        // Create lessons (content) for this module
+        const validLessons = module.lessons.filter((l) => l.title.trim());
+        for (let j = 0; j < validLessons.length; j++) {
+          const lesson = validLessons[j];
+
+          if (lesson.type === "quiz") {
+            // Create quiz for this lesson
+            const questions: Question[] = (lesson.questions || [])
+              .filter((q) => q.text.trim())
+              .map((q, qIndex) => {
+                const baseQuestion = {
+                  id: `q_${Date.now()}_${qIndex}`,
+                  type: q.type as Question["type"],
+                  prompt: q.text,
+                  correctAnswer:
+                    q.type === "mcq"
+                      ? q.options[q.correctAnswer as number] || ""
+                      : q.type === "true_false"
+                        ? String(q.correctAnswer)
+                        : String(q.correctAnswer),
+                  points: q.points || 1,
+                  order: qIndex,
+                };
+
+                // Only add options for mcq questions
+                if (q.type === "mcq") {
+                  return {
+                    ...baseQuestion,
+                    options: q.options.filter((o) => o.trim()),
+                  };
+                }
+                return baseQuestion;
+              });
+
+            if (questions.length > 0) {
+              const quizData: CreateQuizInput = {
+                moduleId,
+                courseId,
+                title: lesson.title,
+                description: lesson.quizDescription || "",
+                passingScore: lesson.passingScore || 70,
+                ...(lesson.timeLimitMinutes && lesson.timeLimitMinutes > 0
+                  ? { timeLimitSeconds: lesson.timeLimitMinutes * 60 }
+                  : {}),
+                questions,
+                showCorrections: lesson.showCorrections ?? true,
+              };
+
+              await createQuizMutation.mutateAsync(quizData);
+            }
+          } else {
+            // Create video or document (pdf) content
+            const contentType = lesson.type === "document" ? "pdf" : "video";
+            const contentData: Parameters<
+              typeof createContentMutation.mutateAsync
+            >[0] = {
+              moduleId,
+              title: lesson.title,
+              type: contentType,
+              order: j,
+              storagePath: lesson.videoUrl || lesson.documentUrl || "",
+            };
+
+            // Only add optional properties if they have values
+            const url = lesson.videoUrl || lesson.documentUrl;
+            if (url) {
+              contentData.downloadUrl = url;
+            }
+            if (lesson.duration && lesson.duration > 0) {
+              contentData.durationSeconds = lesson.duration * 60;
+            }
+
+            await createContentMutation.mutateAsync(contentData);
+          }
+        }
       }
 
       toast({

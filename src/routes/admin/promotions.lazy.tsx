@@ -29,6 +29,13 @@ import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -39,9 +46,11 @@ import {
 import {
   usePromotions,
   useCreatePromotion,
+  useUpdatePromotion,
   useTogglePromotionStatus,
   useDeletePromotion,
 } from "@/hooks/usePromotion";
+import { useCourses } from "@/hooks/useCourse";
 import { useToast } from "@/components/ui/toast";
 import {
   staggerContainer,
@@ -83,13 +92,40 @@ function AdminPromotionsPage() {
     name: string;
   } | null>(null);
 
+  // Edit dialog state
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editingPromotion, setEditingPromotion] = useState<Promotion | null>(
+    null
+  );
+  const [editPromoName, setEditPromoName] = useState("");
+  const [editPromoCode, setEditPromoCode] = useState("");
+  const [editPromoDescription, setEditPromoDescription] = useState("");
+  const [editDiscountType, setEditDiscountType] =
+    useState<DiscountType>("percentage");
+  const [editDiscountValue, setEditDiscountValue] = useState("");
+  const [editAppliesTo, setEditAppliesTo] = useState<PromotionScope>("all");
+  const [editUsageLimit, setEditUsageLimit] = useState("");
+  const [editStartDate, setEditStartDate] = useState("");
+  const [editEndDate, setEditEndDate] = useState("");
+  const [editSelectedCourseIds, setEditSelectedCourseIds] = useState<string[]>(
+    []
+  );
+
+  // Course selection for "specific" scope
+  const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
+
   // Copy feedback state
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const { success, error: showError } = useToast();
 
   const { data: promotions = [], isLoading } = usePromotions();
+  const { data: coursesData } = useCourses({
+    filters: { status: "published" },
+  });
+  const courses = coursesData?.courses ?? [];
   const createPromotion = useCreatePromotion();
+  const updatePromotion = useUpdatePromotion();
   const toggleStatus = useTogglePromotionStatus();
   const deletePromotion = useDeletePromotion();
 
@@ -163,6 +199,104 @@ function AdminPromotionsPage() {
     setUsageLimit("");
     setStartDate("");
     setEndDate("");
+    setSelectedCourseIds([]);
+  };
+
+  // Helper to format date for input
+  const formatDateForInput = (date: unknown): string => {
+    if (!date) return "";
+    let d: Date;
+    const ts = date as { seconds?: number; toDate?: () => Date };
+    if (date instanceof Date) {
+      d = date;
+    } else if (ts.toDate && typeof ts.toDate === "function") {
+      d = ts.toDate();
+    } else if (ts.seconds) {
+      d = new Date(ts.seconds * 1000);
+    } else {
+      return "";
+    }
+    return d.toISOString().split("T")[0];
+  };
+
+  const handleOpenEdit = (promo: Promotion) => {
+    setEditingPromotion(promo);
+    setEditPromoName(promo.name);
+    setEditPromoCode(promo.code || "");
+    setEditPromoDescription(promo.description || "");
+    setEditDiscountType(promo.discountType);
+    setEditDiscountValue(promo.discountValue?.toString() || "");
+    setEditAppliesTo(promo.appliesTo);
+    setEditUsageLimit(promo.usageLimit?.toString() || "");
+    setEditStartDate(formatDateForInput(promo.startDate));
+    setEditEndDate(formatDateForInput(promo.endDate));
+    setEditSelectedCourseIds(promo.courseIds || []);
+    setEditDialogOpen(true);
+  };
+
+  const handleUpdatePromotion = async () => {
+    if (!editingPromotion) return;
+
+    if (!editPromoName.trim()) {
+      showError("Please enter a promotion name");
+      return;
+    }
+    if (!editDiscountValue || parseFloat(editDiscountValue) <= 0) {
+      showError("Please enter a valid discount value");
+      return;
+    }
+    if (!editStartDate || !editEndDate) {
+      showError("Please select start and end dates");
+      return;
+    }
+    if (new Date(editEndDate) < new Date(editStartDate)) {
+      showError("End date must be after start date");
+      return;
+    }
+    if (editAppliesTo === "specific" && editSelectedCourseIds.length === 0) {
+      showError("Please select at least one course");
+      return;
+    }
+
+    const data: Record<string, unknown> = {
+      name: editPromoName.trim(),
+      discountType: editDiscountType,
+      discountValue: parseFloat(editDiscountValue),
+      appliesTo: editAppliesTo,
+      startDate: new Date(editStartDate),
+      endDate: new Date(editEndDate),
+    };
+
+    const trimmedCode = editPromoCode.trim().toUpperCase();
+    if (trimmedCode) data.code = trimmedCode;
+
+    const trimmedDescription = editPromoDescription.trim();
+    if (trimmedDescription) data.description = trimmedDescription;
+
+    if (editUsageLimit) data.usageLimit = parseInt(editUsageLimit);
+
+    if (editAppliesTo === "specific") {
+      data.courseIds = editSelectedCourseIds;
+    }
+
+    updatePromotion.mutate(
+      {
+        promotionId: editingPromotion.id,
+        data: data as import("@/types").UpdatePromotionInput,
+      },
+      {
+        onSuccess: () => {
+          success("Promotion updated successfully!");
+          setEditDialogOpen(false);
+          setEditingPromotion(null);
+        },
+        onError: (err) => {
+          showError(
+            err instanceof Error ? err.message : "Failed to update promotion"
+          );
+        },
+      }
+    );
   };
 
   const handleCreatePromotion = async () => {
@@ -201,6 +335,14 @@ function AdminPromotionsPage() {
     if (trimmedDescription) data.description = trimmedDescription;
 
     if (usageLimit) data.usageLimit = parseInt(usageLimit);
+
+    if (appliesTo === "specific") {
+      if (selectedCourseIds.length === 0) {
+        showError("Please select at least one course");
+        return;
+      }
+      data.courseIds = selectedCourseIds;
+    }
 
     createPromotion.mutate(
       { data: data as CreatePromotionInput },
@@ -477,6 +619,7 @@ function AdminPromotionsPage() {
                             <Button
                               variant="ghost"
                               size="icon"
+                              onClick={() => handleOpenEdit(promo)}
                               title="Edit"
                               className="hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/20"
                             >
@@ -657,6 +800,51 @@ function AdminPromotionsPage() {
                 />
               </div>
             </div>
+            {appliesTo === "specific" && (
+              <div className="space-y-2">
+                <Label>Select Courses</Label>
+                <div className="border rounded-lg p-3 max-h-40 overflow-y-auto space-y-2">
+                  {courses.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      No published courses available
+                    </p>
+                  ) : (
+                    courses.map((course) => (
+                      <label
+                        key={course.id}
+                        className="flex items-center gap-2 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedCourseIds.includes(course.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedCourseIds([
+                                ...selectedCourseIds,
+                                course.id,
+                              ]);
+                            } else {
+                              setSelectedCourseIds(
+                                selectedCourseIds.filter(
+                                  (id) => id !== course.id
+                                )
+                              );
+                            }
+                          }}
+                          className="rounded border-gray-300"
+                        />
+                        <span className="text-sm">{course.title}</span>
+                      </label>
+                    ))
+                  )}
+                </div>
+                {selectedCourseIds.length > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {selectedCourseIds.length} course(s) selected
+                  </p>
+                )}
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="startDate">Start Date *</Label>
@@ -753,6 +941,224 @@ function AdminPromotionsPage() {
                   <Trash2 className="h-4 w-4 mr-2" />
                   Delete Promotion
                 </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Promotion Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Edit className="h-5 w-5" />
+              Edit Promotion
+            </DialogTitle>
+            <DialogDescription>
+              Update the promotion details below.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            {/* Promotion Name */}
+            <div className="space-y-2">
+              <Label htmlFor="editPromoName">Promotion Name *</Label>
+              <Input
+                id="editPromoName"
+                value={editPromoName}
+                onChange={(e) => setEditPromoName(e.target.value)}
+                placeholder="e.g., Summer Sale 2024"
+              />
+            </div>
+
+            {/* Promo Code */}
+            <div className="space-y-2">
+              <Label htmlFor="editPromoCode">Promo Code (Optional)</Label>
+              <Input
+                id="editPromoCode"
+                value={editPromoCode}
+                onChange={(e) => setEditPromoCode(e.target.value.toUpperCase())}
+                placeholder="e.g., SUMMER2024"
+              />
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <Label htmlFor="editPromoDescription">
+                Description (Optional)
+              </Label>
+              <Textarea
+                id="editPromoDescription"
+                value={editPromoDescription}
+                onChange={(e) => setEditPromoDescription(e.target.value)}
+                placeholder="Describe the promotion..."
+                rows={2}
+              />
+            </div>
+
+            {/* Discount Type & Value */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="editDiscountType">Discount Type *</Label>
+                <Select
+                  value={editDiscountType}
+                  onValueChange={(v) => setEditDiscountType(v as DiscountType)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="percentage">Percentage (%)</SelectItem>
+                    <SelectItem value="fixed">Fixed Amount (TND)</SelectItem>
+                    <SelectItem value="free">Free</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {editDiscountType !== "free" && (
+                <div className="space-y-2">
+                  <Label htmlFor="editDiscountValue">
+                    {editDiscountType === "percentage"
+                      ? "Percentage"
+                      : "Amount (TND)"}{" "}
+                    *
+                  </Label>
+                  <Input
+                    id="editDiscountValue"
+                    type="number"
+                    min="0"
+                    max={editDiscountType === "percentage" ? "100" : undefined}
+                    value={editDiscountValue}
+                    onChange={(e) => setEditDiscountValue(e.target.value)}
+                    placeholder={
+                      editDiscountType === "percentage"
+                        ? "e.g., 20"
+                        : "e.g., 50"
+                    }
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Applies To */}
+            <div className="space-y-2">
+              <Label htmlFor="editAppliesTo">Applies To *</Label>
+              <Select
+                value={editAppliesTo}
+                onValueChange={(v) => setEditAppliesTo(v as PromotionScope)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Courses</SelectItem>
+                  <SelectItem value="paid">Paid Courses Only</SelectItem>
+                  <SelectItem value="specific">Specific Courses</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Course Selection for Specific Scope */}
+            {editAppliesTo === "specific" && (
+              <div className="space-y-2">
+                <Label>Select Courses *</Label>
+                <div className="border rounded-md p-3 max-h-40 overflow-y-auto space-y-2">
+                  {courses && courses.length > 0 ? (
+                    courses.map((course) => (
+                      <label
+                        key={course.id}
+                        className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 p-1 rounded"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={editSelectedCourseIds.includes(course.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setEditSelectedCourseIds([
+                                ...editSelectedCourseIds,
+                                course.id,
+                              ]);
+                            } else {
+                              setEditSelectedCourseIds(
+                                editSelectedCourseIds.filter(
+                                  (id) => id !== course.id
+                                )
+                              );
+                            }
+                          }}
+                          className="rounded border-gray-300"
+                        />
+                        <span className="text-sm">{course.title}</span>
+                      </label>
+                    ))
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      No published courses available
+                    </p>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {editSelectedCourseIds.length} course(s) selected
+                </p>
+              </div>
+            )}
+
+            {/* Usage Limit */}
+            <div className="space-y-2">
+              <Label htmlFor="editUsageLimit">Usage Limit (Optional)</Label>
+              <Input
+                id="editUsageLimit"
+                type="number"
+                min="0"
+                value={editUsageLimit}
+                onChange={(e) => setEditUsageLimit(e.target.value)}
+                placeholder="Leave empty for unlimited"
+              />
+            </div>
+
+            {/* Date Range */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="editStartDate">Start Date *</Label>
+                <Input
+                  id="editStartDate"
+                  type="date"
+                  value={editStartDate}
+                  onChange={(e) => setEditStartDate(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="editEndDate">End Date *</Label>
+                <Input
+                  id="editEndDate"
+                  type="date"
+                  value={editEndDate}
+                  onChange={(e) => setEditEndDate(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setEditDialogOpen(false)}
+              disabled={updatePromotion.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleUpdatePromotion}
+              disabled={updatePromotion.isPending}
+            >
+              {updatePromotion.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Updating...
+                </>
+              ) : (
+                "Update Promotion"
               )}
             </Button>
           </DialogFooter>
