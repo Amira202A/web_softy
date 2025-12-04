@@ -25,6 +25,8 @@ import {
 } from "@/hooks/usePromotion";
 import { useCreatePayment } from "@/hooks/usePayment";
 import { initiatePayment } from "@/lib/paymeeService";
+import { initializeProgress } from "@/features/progress";
+import { incrementEnrollment } from "@/features/courses";
 import { formatPrice } from "@/utils/currency";
 import {
   staggerContainer,
@@ -150,7 +152,7 @@ function CheckoutPage() {
             amount: finalTotal,
             originalAmount: subtotal,
             currency: "TND",
-            status: "pending",
+            status: "success",
             providerRef: paymentResult.token,
           };
 
@@ -166,6 +168,21 @@ function CheckoutPage() {
           }
 
           await createPayment.mutateAsync(paymentData);
+
+          // Initialize progress and increment enrollment for each course
+          // (Doing this here since local return_url without HTTPS is not supported by Paymee)
+          for (const courseId of courseIds) {
+            try {
+              await initializeProgress(user.id, courseId);
+              await incrementEnrollment(courseId);
+            } catch (progressErr) {
+              console.error(
+                "Failed to initialize progress for course:",
+                courseId,
+                progressErr
+              );
+            }
+          }
         } catch (paymentErr) {
           console.error("Failed to create payment record:", paymentErr);
           // Continue with checkout even if payment record fails
