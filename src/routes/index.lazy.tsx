@@ -347,7 +347,7 @@ function LandingPage() {
                 </h2>
                 <p className="text-white/80 mb-8 max-w-xl mx-auto">
                   Join thousands of students who are transforming their future
-                  with MindSpark
+                  with Softy Education
                 </p>
                 <Button size="xl" variant="secondary" asChild>
                   <a href="/signup" className="gap-2">
@@ -405,7 +405,7 @@ const testimonials = [
     name: "Sarah Johnson",
     role: "Computer Science Student",
     content:
-      "MindSpark transformed the way I learn. The courses are excellent and the progress tracking keeps me motivated.",
+      "Softy Education transformed the way I learn. The courses are excellent and the progress tracking keeps me motivated.",
     rating: 5,
   },
   {

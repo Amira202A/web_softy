@@ -80,7 +80,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             <div className="h-9 w-9 rounded-lg bg-linear-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
               <span className="text-white font-bold text-lg">M</span>
             </div>
-            <span className="font-bold text-xl hidden sm:block">MindSpark</span>
+            <span className="font-bold text-xl hidden sm:block">Softy Education</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -220,7 +220,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                 <div className="h-8 w-8 rounded-lg bg-linear-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
                   <span className="text-white font-bold">M</span>
                 </div>
-                <span className="font-bold text-lg">MindSpark</span>
+                <span className="font-bold text-lg">Softy Education</span>
               </Link>
               <p className="text-sm text-muted-foreground">
                 Empowering learners worldwide with quality education and
@@ -262,7 +262,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                 </li>
                 <li>
                   <a
-                    href="mailto:support@mindspark.com"
+                    href="mailto:support@Softy Education.com"
                     className="hover:text-foreground transition-colors"
                   >
                     Contact
@@ -301,7 +301,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-            © {new Date().getFullYear()} MindSpark. All rights reserved.
+            © {new Date().getFullYear()} Softy Education. All rights reserved.
           </div>
         </div>
       </footer>

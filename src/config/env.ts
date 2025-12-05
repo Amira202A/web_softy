@@ -31,7 +31,7 @@ const envSchema = z.object({
   VITE_SENTRY_DSN: z.string().optional(),
 
   // App
-  VITE_APP_NAME: z.string().default("MindSpark"),
+  VITE_APP_NAME: z.string().default("Softy Education"),
   VITE_APP_URL: z.string().url().default("http://localhost:5173"),
   VITE_DEFAULT_LOCALE: z.enum(["fr", "en"]).default("fr"),
 });

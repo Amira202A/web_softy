@@ -1,5 +1,5 @@
 // Application Constants
-export const APP_NAME = "MindSpark";
+export const APP_NAME = "Softy Education";
 
 // Roles
 export const ROLES = {

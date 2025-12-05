@@ -104,7 +104,7 @@ function CheckoutCancelPage() {
 
                 <div className="mt-6 pt-6 border-t">
                   <a
-                    href="mailto:support@mindspark.com"
+                    href="mailto:support@Softy Education.com"
                     className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <HelpCircle className="h-4 w-4" />

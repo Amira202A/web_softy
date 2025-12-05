@@ -116,13 +116,13 @@ function AdminSettingsPage() {
                   <div className="grid grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label htmlFor="siteName">Site Name</Label>
-                      <Input id="siteName" defaultValue="MindSpark" />
+                      <Input id="siteName" defaultValue="Softy Education" />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="siteUrl">Site URL</Label>
                       <Input
                         id="siteUrl"
-                        defaultValue="https://mindspark.com"
+                        defaultValue="https://Softy Education.com"
                       />
                     </div>
                   </div>
@@ -172,7 +172,7 @@ function AdminSettingsPage() {
                     <Input
                       id="supportEmail"
                       type="email"
-                      defaultValue="support@mindspark.com"
+                      defaultValue="support@Softy Education.com"
                     />
                   </div>
                 </CardContent>
@@ -351,7 +351,7 @@ function AdminSettingsPage() {
                     <Input
                       id="emailFrom"
                       type="email"
-                      defaultValue="noreply@mindspark.com"
+                      defaultValue="noreply@Softy Education.com"
                     />
                   </div>
                 </CardContent>

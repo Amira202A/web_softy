@@ -112,7 +112,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                   exit={{ opacity: 0, width: 0 }}
                   className="font-bold text-xl overflow-hidden"
                 >
-                  MindSpark
+                  Softy Education
                 </motion.span>
               )}
             </AnimatePresence>
@@ -241,7 +241,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                   <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
                     <span className="text-white font-bold text-lg">M</span>
                   </div>
-                  <span className="font-bold text-xl">MindSpark</span>
+                  <span className="font-bold text-xl">Softy Education</span>
                 </Link>
                 <Button
                   variant="ghost"
