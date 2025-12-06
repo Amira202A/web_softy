@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { createLazyFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useState, useMemo } from "react";
 import {
@@ -11,6 +11,7 @@ import {
   List,
   BookOpen,
   Play,
+  ShoppingCart,
 } from "lucide-react";
 import { PublicLayout } from "@/components/layouts/PublicLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,7 +23,9 @@ import { AnimatedCard } from "@/components/ui/animated-card";
 import { staggerContainer, staggerItem } from "@/utils/animationVariants";
 import { CATEGORIES, LEVELS } from "@/config/constants";
 import { formatPrice } from "@/utils/formatters";
-import { usePublishedCourses } from "@/hooks/useCourse";
+import { usePublishedCourses, useEnrolledCourses } from "@/hooks/useCourse";
+import { useAuth } from "@/hooks/useAuth";
+import { useCart } from "@/hooks/useCart";
 import type { Course } from "@/types";
 
 export const Route = createLazyFileRoute("/courses/")({
@@ -36,8 +39,18 @@ function CoursesPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showFilters, setShowFilters] = useState(false);
 
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { addToCart, isInCart } = useCart();
   const { data: coursesData, isLoading, error } = usePublishedCourses();
+  const { data: enrolledCourses } = useEnrolledCourses(user?.id);
   const courses = useMemo(() => coursesData?.courses || [], [coursesData]);
+
+  // Build set of enrolled course IDs for quick lookup
+  const enrolledCourseIds = useMemo(() => {
+    if (!enrolledCourses) return new Set<string>();
+    return new Set(enrolledCourses.map((c) => c.id));
+  }, [enrolledCourses]);
 
   const filteredCourses = useMemo(() => {
     return courses.filter((course: Course) => {
@@ -348,19 +361,63 @@ function CoursesPage() {
                                 </Badge>
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="text-lg font-bold">
-                                  {course.price
-                                    ? formatPrice(course.price)
-                                    : "Free"}
-                                </span>
+                                  <span className="text-lg font-bold">
+                                    {course.price
+                                      ? formatPrice(course.price)
+                                      : "Free"}
+                                  </span>
+                                </div>
+                                {/* Action button based on enrollment status */}
+                                <div className="mt-3">
+                                  {enrolledCourseIds.has(course.id) ? (
+                                    <Button
+                                      className="w-full bg-emerald-600 hover:bg-emerald-700"
+                                      size="sm"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        navigate({
+                                          to: "/student/courses/$courseId",
+                                          params: { courseId: course.id },
+                                        });
+                                      }}
+                                    >
+                                      <Play className="w-4 h-4 mr-2" />
+                                      View Course
+                                    </Button>
+                                  ) : isInCart(course.id) ? (
+                                    <Button
+                                      className="w-full"
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        navigate({ to: "/cart" });
+                                      }}
+                                    >
+                                      <ShoppingCart className="w-4 h-4 mr-2" />
+                                      In Cart
+                                    </Button>
+                                  ) : (
+                                    <Button
+                                      className="w-full"
+                                      size="sm"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        addToCart(course);
+                                      }}
+                                    >
+                                      <ShoppingCart className="w-4 h-4 mr-2" />
+                                      Add to Cart
+                                    </Button>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          </Link>
-                        </AnimatedCard>
-                      </motion.div>
-                    ))}
-                  </motion.div>
-                ) : (
+                            </Link>
+                          </AnimatedCard>
+                        </motion.div>
+                      ))}
+                    </motion.div>
+                  ) : (
                   <motion.div
                     variants={staggerContainer}
                     initial="hidden"
@@ -427,12 +484,51 @@ function CoursesPage() {
                                   </div>
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <div className="text-xl font-bold">
-                                    {course.price
-                                      ? formatPrice(course.price)
-                                      : "Free"}
+                                    <div className="text-xl font-bold mb-2">
+                                      {course.price
+                                        ? formatPrice(course.price)
+                                        : "Free"}
+                                    </div>
+                                    {enrolledCourseIds.has(course.id) ? (
+                                      <Button
+                                        className="bg-emerald-600 hover:bg-emerald-700"
+                                        size="sm"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          navigate({
+                                            to: "/student/courses/$courseId",
+                                            params: { courseId: course.id },
+                                          });
+                                        }}
+                                      >
+                                        <Play className="w-4 h-4 mr-2" />
+                                        View Course
+                                      </Button>
+                                    ) : isInCart(course.id) ? (
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          navigate({ to: "/cart" });
+                                        }}
+                                      >
+                                        <ShoppingCart className="w-4 h-4 mr-2" />
+                                        In Cart
+                                      </Button>
+                                    ) : (
+                                      <Button
+                                        size="sm"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          addToCart(course);
+                                        }}
+                                      >
+                                        <ShoppingCart className="w-4 h-4 mr-2" />
+                                        Add to Cart
+                                      </Button>
+                                    )}
                                   </div>
-                                </div>
                               </div>
                             </CardContent>
                           </Card>

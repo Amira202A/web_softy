@@ -12,8 +12,9 @@ import {
   Star,
   Users,
   Video,
+  Play,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import {
@@ -25,8 +26,9 @@ import {
 import { Separator } from "../../components/ui/separator";
 import { Skeleton } from "../../components/ui/skeleton";
 import { useCart } from "../../hooks/useCart";
-import { useCourse } from "../../hooks/useCourse";
+import { useCourse, useEnrolledCourses } from "../../hooks/useCourse";
 import { useModulesByCourse } from "../../hooks/useModule";
+import { useAuth } from "../../hooks/useAuth";
 
 export const Route = createLazyFileRoute("/courses/$courseId")({
   component: CourseDetailPage,
@@ -36,13 +38,21 @@ function CourseDetailPage() {
   const { courseId } = Route.useParams();
   const navigate = Route.useNavigate();
   const { addToCart, isInCart } = useCart();
+  const { user } = useAuth();
   const { data: course, isLoading, error } = useCourse(courseId);
   const {
     data: modules = [],
     isLoading: isLoadingModules,
     error: modulesError,
   } = useModulesByCourse(courseId);
+  const { data: enrolledCourses } = useEnrolledCourses(user?.id);
   const [expandedModules, setExpandedModules] = useState<string[]>([]);
+
+  // Check if user is enrolled in this course
+  const isEnrolled = useMemo(() => {
+    if (!enrolledCourses || !courseId) return false;
+    return enrolledCourses.some((c) => c.id === courseId);
+  }, [enrolledCourses, courseId]);
 
   const toggleModule = (moduleId: string) => {
     setExpandedModules((prev) =>
@@ -313,7 +323,21 @@ function CourseDetailPage() {
                   </div>
 
                   <div className="space-y-3">
-                    {alreadyInCart ? (
+                    {isEnrolled ? (
+                      <Button
+                        className="w-full bg-emerald-600 hover:bg-emerald-700"
+                        size="lg"
+                        onClick={() =>
+                          navigate({
+                            to: "/student/courses/$courseId",
+                            params: { courseId: course.id },
+                          })
+                        }
+                      >
+                        <Play className="w-5 h-5 mr-2" />
+                        View Course
+                      </Button>
+                    ) : alreadyInCart ? (
                       <Button
                         className="w-full"
                         size="lg"
