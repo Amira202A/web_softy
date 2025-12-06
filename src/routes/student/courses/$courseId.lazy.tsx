@@ -130,6 +130,8 @@ function ModuleContents({
 
 function CoursePlayerPage() {
   const { courseId } = useParams({
+  // DEBUG: CoursePlayerPage mounted - student route
+  console.log("CoursePlayerPage mounted - student route, courseId:", courseId);
     from: "/student/courses/$courseId",
   });
 
