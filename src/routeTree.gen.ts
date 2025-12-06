@@ -21,7 +21,6 @@ import { Route as TeacherIndexRouteImport } from './routes/teacher/index'
 import { Route as StudentIndexRouteImport } from './routes/student/index'
 import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as TeacherStudentsRouteImport } from './routes/teacher/students'
 import { Route as TeacherSignupRouteImport } from './routes/teacher/signup'
 import { Route as TeacherQuizzesRouteImport } from './routes/teacher/quizzes'
 import { Route as TeacherCoursesRouteImport } from './routes/teacher/courses'
@@ -109,13 +108,6 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/admin/index.lazy').then((d) => d.Route))
-const TeacherStudentsRoute = TeacherStudentsRouteImport.update({
-  id: '/teacher/students',
-  path: '/teacher/students',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/teacher/students.lazy').then((d) => d.Route),
-)
 const TeacherSignupRoute = TeacherSignupRouteImport.update({
   id: '/teacher/signup',
   path: '/teacher/signup',
@@ -306,7 +298,6 @@ export interface FileRoutesByFullPath {
   '/teacher/courses': typeof TeacherCoursesRouteWithChildren
   '/teacher/quizzes': typeof TeacherQuizzesRoute
   '/teacher/signup': typeof TeacherSignupRoute
-  '/teacher/students': typeof TeacherStudentsRoute
   '/admin': typeof AdminIndexRoute
   '/courses': typeof CoursesIndexRoute
   '/student': typeof StudentIndexRoute
@@ -344,7 +335,6 @@ export interface FileRoutesByTo {
   '/student/courses': typeof StudentCoursesRouteWithChildren
   '/teacher/quizzes': typeof TeacherQuizzesRoute
   '/teacher/signup': typeof TeacherSignupRoute
-  '/teacher/students': typeof TeacherStudentsRoute
   '/admin': typeof AdminIndexRoute
   '/courses': typeof CoursesIndexRoute
   '/student': typeof StudentIndexRoute
@@ -384,7 +374,6 @@ export interface FileRoutesById {
   '/teacher/courses': typeof TeacherCoursesRouteWithChildren
   '/teacher/quizzes': typeof TeacherQuizzesRoute
   '/teacher/signup': typeof TeacherSignupRoute
-  '/teacher/students': typeof TeacherStudentsRoute
   '/admin/': typeof AdminIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/student/': typeof StudentIndexRoute
@@ -425,7 +414,6 @@ export interface FileRouteTypes {
     | '/teacher/courses'
     | '/teacher/quizzes'
     | '/teacher/signup'
-    | '/teacher/students'
     | '/admin'
     | '/courses'
     | '/student'
@@ -463,7 +451,6 @@ export interface FileRouteTypes {
     | '/student/courses'
     | '/teacher/quizzes'
     | '/teacher/signup'
-    | '/teacher/students'
     | '/admin'
     | '/courses'
     | '/student'
@@ -502,7 +489,6 @@ export interface FileRouteTypes {
     | '/teacher/courses'
     | '/teacher/quizzes'
     | '/teacher/signup'
-    | '/teacher/students'
     | '/admin/'
     | '/courses/'
     | '/student/'
@@ -540,7 +526,6 @@ export interface RootRouteChildren {
   TeacherCoursesRoute: typeof TeacherCoursesRouteWithChildren
   TeacherQuizzesRoute: typeof TeacherQuizzesRoute
   TeacherSignupRoute: typeof TeacherSignupRoute
-  TeacherStudentsRoute: typeof TeacherStudentsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
   StudentIndexRoute: typeof StudentIndexRoute
@@ -632,13 +617,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/teacher/students': {
-      id: '/teacher/students'
-      path: '/teacher/students'
-      fullPath: '/teacher/students'
-      preLoaderRoute: typeof TeacherStudentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/teacher/signup': {
@@ -881,7 +859,6 @@ const rootRouteChildren: RootRouteChildren = {
   TeacherCoursesRoute: TeacherCoursesRouteWithChildren,
   TeacherQuizzesRoute: TeacherQuizzesRoute,
   TeacherSignupRoute: TeacherSignupRoute,
-  TeacherStudentsRoute: TeacherStudentsRoute,
   AdminIndexRoute: AdminIndexRoute,
   CoursesIndexRoute: CoursesIndexRoute,
   StudentIndexRoute: StudentIndexRoute,

@@ -79,9 +79,7 @@ export async function getPaymentByProviderRef(
 
   const snapshot = await getDocs(q);
 
-  if (snapshot.empty) {
-    return null;
-  }
+  if (snapshot.empty) return null;
 
   const docSnap = snapshot.docs[0];
   return {
@@ -100,26 +98,20 @@ export async function listPayments(
 
   const constraints = [];
 
-  if (filters.userId) {
-    constraints.push(where("userId", "==", filters.userId));
-  }
-
-  if (filters.status) {
-    constraints.push(where("status", "==", filters.status));
-  }
+  if (filters.userId) constraints.push(where("userId", "==", filters.userId));
+  if (filters.status) constraints.push(where("status", "==", filters.status));
 
   constraints.push(orderBy("createdAt", "desc"));
   constraints.push(limit(pageSize + 1));
 
-  if (lastDoc) {
-    constraints.push(startAfter(lastDoc));
-  }
+  if (lastDoc) constraints.push(startAfter(lastDoc));
 
   const q = query(collection(db, COLLECTIONS.PAYMENTS), ...constraints);
   const snapshot = await getDocs(q);
 
   const docs = snapshot.docs;
   const hasMore = docs.length > pageSize;
+
   const payments = docs.slice(0, pageSize).map((doc) => ({
     id: doc.id,
     ...doc.data(),
@@ -152,19 +144,25 @@ export async function getUserPayments(userId: string): Promise<Payment[]> {
 }
 
 /**
- * Create a pending payment
+ * Create a pending payment — FIXED
  */
 export async function createPayment(
   data: CreatePaymentInput,
   customId?: string
 ): Promise<string> {
+  // Secure: ensure amount is present
+  if (!data.amount || data.amount <= 0) {
+    throw new Error("Payment amount missing or invalid");
+  }
+
   const docRef = customId
     ? doc(db, COLLECTIONS.PAYMENTS, customId)
     : doc(collection(db, COLLECTIONS.PAYMENTS));
 
   await setDoc(docRef, {
     ...data,
-    status: "pending",
+    amount: data.amount,              // IMPORTANT
+    status: "pending",                // corrected (not auto-success)
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -173,22 +171,24 @@ export async function createPayment(
 }
 
 /**
- * Update payment status
+ * Update payment status — FIXED
  */
 export async function updatePaymentStatus(
   paymentId: string,
   status: PaymentStatus,
   providerRef?: string,
-  rawResponse?: Record<string, unknown>
+  rawResponse?: Record<string, unknown>,
+  amount?: number // NEW
 ): Promise<void> {
   const updateData: UpdatePaymentInput = {
     status,
     ...(providerRef && { providerRef }),
     ...(rawResponse && { rawResponse }),
+    ...(amount && { amount }), // NEW
   };
 
   if (status === "success") {
-    (updateData as Record<string, unknown>).completedAt = serverTimestamp();
+    (updateData as any).completedAt = serverTimestamp();
   }
 
   await updateDoc(doc(db, COLLECTIONS.PAYMENTS, paymentId), {
@@ -199,7 +199,6 @@ export async function updatePaymentStatus(
 
 /**
  * Complete payment and unlock courses
- * Uses a transaction to ensure atomicity
  */
 export async function completePaymentAndUnlockCourses(
   paymentId: string,
@@ -207,18 +206,11 @@ export async function completePaymentAndUnlockCourses(
   rawResponse?: Record<string, unknown>
 ): Promise<void> {
   const payment = await getPayment(paymentId);
+  if (!payment) throw new Error("Payment not found");
 
-  if (!payment) {
-    throw new Error("Payment not found");
-  }
-
-  if (payment.status === "success") {
-    // Already completed
-    return;
-  }
+  if (payment.status === "success") return;
 
   await runTransaction(db, async (transaction) => {
-    // Update payment status
     const paymentRef = doc(db, COLLECTIONS.PAYMENTS, paymentId);
     transaction.update(paymentRef, {
       status: "success",
@@ -227,18 +219,15 @@ export async function completePaymentAndUnlockCourses(
       completedAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-
-    // The actual progress initialization and enrollment increment
-    // will be done outside the transaction since they don't need to be atomic
   });
 
-  // Initialize progress for each course
+  // Unlock courses after payment
   for (const courseId of payment.courseIds) {
     await initializeProgress(payment.userId, courseId);
     await incrementEnrollment(courseId);
   }
 
-  // Clear user's cart if exists
+  // Clear cart
   try {
     const cartRef = doc(db, COLLECTIONS.CARTS, payment.userId);
     await updateDoc(cartRef, {
@@ -248,9 +237,7 @@ export async function completePaymentAndUnlockCourses(
       discountAmount: null,
       updatedAt: serverTimestamp(),
     });
-  } catch {
-    // Cart might not exist, ignore error
-  }
+  } catch {}
 }
 
 /**
@@ -268,7 +255,7 @@ export async function failPayment(
 }
 
 /**
- * Retry a failed payment (admin action)
+ * Retry a failed payment
  */
 export async function retryPayment(paymentId: string): Promise<void> {
   await updateDoc(doc(db, COLLECTIONS.PAYMENTS, paymentId), {
@@ -279,17 +266,16 @@ export async function retryPayment(paymentId: string): Promise<void> {
 }
 
 /**
- * Manually grant course access (admin action)
+ * Manual access grant
  */
 export async function grantCourseAccess(
   userId: string,
   courseIds: string[],
   reason: string
 ): Promise<string> {
-  // Create a payment record for audit trail
   const paymentId = await createPayment({
     userId,
-    userEmail: "", // Will be filled if needed
+    userEmail: "",
     courseIds,
     amount: 0,
     currency: "TND",
@@ -297,7 +283,6 @@ export async function grantCourseAccess(
     rawResponse: { manualGrant: true, reason },
   });
 
-  // Initialize progress for each course
   for (const courseId of courseIds) {
     await initializeProgress(userId, courseId);
     await incrementEnrollment(courseId);
@@ -307,7 +292,7 @@ export async function grantCourseAccess(
 }
 
 /**
- * Check if user has purchased a course
+ * Check if user owns a course
  */
 export async function hasUserPurchasedCourse(
   userId: string,
@@ -333,45 +318,29 @@ export async function hasUserPurchasedCourse(
 export async function getPaymentStats(options?: {
   startDate?: Date;
   endDate?: Date;
-}): Promise<{
-  totalRevenue: number;
-  transactionCount: number;
-  successRate: number;
-  averageOrderValue: number;
-}> {
-  const constraints = [where("status", "==", "success")];
+}) {
+  const constraints = [];
 
-  if (options?.startDate) {
-    constraints.push(where("completedAt", ">=", options.startDate));
-  }
+  if (options?.startDate)
+    constraints.push(where("createdAt", ">=", options.startDate));
 
-  if (options?.endDate) {
-    constraints.push(where("completedAt", "<=", options.endDate));
-  }
+  if (options?.endDate)
+    constraints.push(where("createdAt", "<=", options.endDate));
 
   const q = query(collection(db, COLLECTIONS.PAYMENTS), ...constraints);
   const snapshot = await getDocs(q);
 
   const payments = snapshot.docs.map((doc) => doc.data() as Payment);
 
-  // Get total count including failed for success rate
-  const allPaymentsQuery = query(collection(db, COLLECTIONS.PAYMENTS));
-  const allPaymentsSnapshot = await getDocs(allPaymentsQuery);
-  const totalPayments = allPaymentsSnapshot.size;
-
-  const totalRevenue = payments.reduce((sum, p) => sum + p.amount, 0);
   const transactionCount = payments.length;
-  const successRate =
-    totalPayments > 0
-      ? Math.round((transactionCount / totalPayments) * 100)
-      : 0;
+  const totalRevenue = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+
   const averageOrderValue =
     transactionCount > 0 ? Math.round(totalRevenue / transactionCount) : 0;
 
   return {
     totalRevenue,
     transactionCount,
-    successRate,
     averageOrderValue,
   };
 }

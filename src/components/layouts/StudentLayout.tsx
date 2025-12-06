@@ -30,6 +30,8 @@ const studentNavLinks = [
   { to: "/student/progress", icon: GraduationCap, label: "Progress" },
   { to: "/student/certificates", icon: Trophy, label: "Certificates" },
   { to: "/cart", icon: ShoppingCart, label: "Cart" },
+  { to: "/courses", icon: ShoppingCart, label: "Courses" },
+
 ];
 
 const bottomNavLinks = [

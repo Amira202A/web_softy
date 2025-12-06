@@ -28,7 +28,7 @@ const teacherNavLinks = [
   { to: "/teacher", icon: Home, label: "Dashboard" },
   { to: "/teacher/courses", icon: BookOpen, label: "My Courses" },
   { to: "/teacher/courses/new", icon: PlusCircle, label: "Create Course" },
-  { to: "/teacher/students", icon: Users, label: "Students" },
+
   { to: "/teacher/quizzes", icon: FileText, label: "Quizzes" },
 ];
 
