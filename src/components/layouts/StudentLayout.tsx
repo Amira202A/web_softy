@@ -16,6 +16,7 @@ import {
   Moon,
   Bell,
   ChevronRight,
+  LibraryBig
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,18 +27,18 @@ import { getInitials } from "@/utils/formatters";
 
 const studentNavLinks = [
   { to: "/student", icon: Home, label: "Dashboard" },
+  { to: "/courses", icon: LibraryBig, label: "Courses" },
   { to: "/student/courses", icon: BookOpen, label: "My Courses" },
   { to: "/student/progress", icon: GraduationCap, label: "Progress" },
   { to: "/student/certificates", icon: Trophy, label: "Certificates" },
   { to: "/cart", icon: ShoppingCart, label: "Cart" },
-  { to: "/courses", icon: ShoppingCart, label: "Courses" },
 
 ];
 
-const bottomNavLinks = [
-  { to: "/student/profile", icon: User, label: "Profile" },
-  { to: "/student/settings", icon: Settings, label: "Settings" },
-];
+// const bottomNavLinks = [
+//   { to: "/student/profile", icon: User, label: "Profile" },
+//   { to: "/student/settings", icon: Settings, label: "Settings" },
+// ];
 
 export function StudentLayout({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -167,7 +168,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
         {/* Bottom Section */}
         <div className="border-t py-4 px-3">
           <ul className="space-y-1">
-            {bottomNavLinks.map((link) => {
+            {/* {bottomNavLinks.map((link) => {
               const isActive = location.pathname === link.to;
               return (
                 <li key={link.to}>
@@ -195,7 +196,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                   </Link>
                 </li>
               );
-            })}
+            })} */}
             <li>
               <button
                 onClick={handleSignOut}

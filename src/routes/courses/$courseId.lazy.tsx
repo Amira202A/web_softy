@@ -40,15 +40,11 @@ function CourseDetailPage() {
   const { addToCart, isInCart } = useCart();
   const { user } = useAuth();
   const { data: course, isLoading, error } = useCourse(courseId);
-  const {
-    data: modules = [],
-    isLoading: isLoadingModules,
-    error: modulesError,
-  } = useModulesByCourse(courseId);
+  const { data: modules = [], isLoading: isLoadingModules, error: modulesError } =
+    useModulesByCourse(courseId);
   const { data: enrolledCourses } = useEnrolledCourses(user?.id);
   const [expandedModules, setExpandedModules] = useState<string[]>([]);
 
-  // Check if user is enrolled in this course
   const isEnrolled = useMemo(() => {
     if (!enrolledCourses || !courseId) return false;
     return enrolledCourses.some((c) => c.id === courseId);
@@ -63,9 +59,7 @@ function CourseDetailPage() {
   };
 
   const handleAddToCart = () => {
-    if (course) {
-      addToCart(course);
-    }
+    if (course) addToCart(course);
   };
 
   if (isLoading) {
@@ -114,73 +108,100 @@ function CourseDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+
+      {/* ---------------- HEADER + VIDEO EN 2 COLONNES ---------------- */}
       <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white">
         <div className="container mx-auto px-4 py-12">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="flex items-center gap-2 text-slate-400 mb-4">
-              <button
-                onClick={() => navigate({ to: "/courses" })}
-                className="hover:text-white transition-colors"
-              >
-                Courses
-              </button>
-              <span>/</span>
-              <span className="capitalize">{course.category}</span>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+
+            {/* ----------- COLONNE GAUCHE : TEXTE ----------- */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="flex items-center gap-2 text-slate-400 mb-4">
+                <button
+                  onClick={() => navigate({ to: "/courses" })}
+                  className="hover:text-white transition-colors"
+                >
+                  Courses
+                </button>
+                <span>/</span>
+                <span className="capitalize">{course.category}</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <h1 className="text-3xl md:text-4xl font-bold">{course.title}</h1>
+                {course.status === "published" && (
+                  <Badge className="bg-amber-500 text-white">Published</Badge>
+                )}
+              </div>
+
+              <p className="text-lg text-slate-300 max-w-3xl mb-6">
+                {course.description}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-6 text-sm">
+                <div className="flex items-center gap-2">
+                  <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
+                  <span className="font-semibold">
+                    {course.ratingAvg?.toFixed(1) || "N/A"}
+                  </span>
+                  <span className="text-slate-400">
+                    ({course.ratingCount || 0} reviews)
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Users className="w-4 h-4" />
+                  <span>{course.enrollmentCount || 0} students</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4" />
+                  <span className="capitalize">{course.level}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 mt-6">
+                <div className="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center">
+                  <span className="text-sm font-medium">
+                    {course.teacherName?.charAt(0) || "T"}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-sm text-slate-400">Created by</p>
+                  <p className="font-medium">{course.teacherName}</p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* ----------- COLONNE DROITE : VIDEO ----------- */}
+            <div className="w-full">
+              <div className="aspect-video rounded-xl overflow-hidden shadow-lg bg-black">
+                <iframe
+                  className="w-full h-full"
+                  src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                  title="Course Introduction"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 mb-4">
-              <h1 className="text-3xl md:text-4xl font-bold">{course.title}</h1>
-              {course.status === "published" && (
-                <Badge className="bg-amber-500 text-white">Published</Badge>
-              )}
-            </div>
-
-            <p className="text-lg text-slate-300 max-w-3xl mb-6">
-              {course.description}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-6 text-sm">
-              <div className="flex items-center gap-2">
-                <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
-                <span className="font-semibold">
-                  {course.ratingAvg?.toFixed(1) || "N/A"}
-                </span>
-                <span className="text-slate-400">
-                  ({course.ratingCount || 0} reviews)
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4" />
-                <span>{course.enrollmentCount || 0} students</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Globe className="w-4 h-4" />
-                <span className="capitalize">{course.level}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 mt-6">
-              <div className="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center">
-                <span className="text-sm font-medium">
-                  {course.teacherName?.charAt(0) || "T"}
-                </span>
-              </div>
-              <div>
-                <p className="text-sm text-slate-400">Created by</p>
-                <p className="font-medium">{course.teacherName}</p>
-              </div>
-            </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
+      {/* ---------------- RESTE DU CODE (modules, tags, sidebar) ---------------- */}
+
       <div className="container mx-auto px-4 py-8">
         <div className="grid lg:grid-cols-3 gap-8">
+
           <div className="lg:col-span-2 space-y-8">
+
             {course.previewVideoUrl && (
               <Card>
                 <CardHeader>
@@ -214,6 +235,7 @@ function CourseDetailPage() {
                     : `${modules.length} modules`}
                 </p>
               </CardHeader>
+
               <CardContent className="space-y-3">
                 {isLoadingModules ? (
                   <div className="space-y-3">
@@ -255,11 +277,14 @@ function CourseDetailPage() {
                           }`}
                         />
                       </button>
+
                       {expandedModules.includes(module.id) && (
                         <div className="px-4 pb-4 pt-0 border-t bg-gray-50">
                           <p className="text-gray-600 text-sm py-3">
-                            {module.description || "No description available."}
+                            {module.description ||
+                              "No description available."}
                           </p>
+
                           <div className="flex items-center gap-4 text-sm text-gray-500">
                             <span className="flex items-center gap-1">
                               <Video className="w-4 h-4" />
@@ -296,6 +321,7 @@ function CourseDetailPage() {
             )}
           </div>
 
+          {/* ---------------- SIDEBAR DROITE ---------------- */}
           <div className="lg:col-span-1">
             <motion.div
               initial={{ opacity: 0, x: 20 }}
@@ -313,6 +339,7 @@ function CourseDetailPage() {
                     />
                   </div>
                 )}
+
                 <CardContent className="p-6 space-y-6">
                   <div className="flex items-baseline gap-3">
                     <span className="text-3xl font-bold">
@@ -365,23 +392,28 @@ function CourseDetailPage() {
                       <Clock className="w-4 h-4 text-gray-400" />
                       <span>Full lifetime access</span>
                     </div>
+
                     <div className="flex items-center gap-3">
                       <BookOpen className="w-4 h-4 text-gray-400" />
                       <span>{modules.length} modules</span>
                     </div>
+
                     <div className="flex items-center gap-3">
                       <Globe className="w-4 h-4 text-gray-400" />
                       <span className="capitalize">{course.level} level</span>
                     </div>
+
                     <div className="flex items-center gap-3">
                       <FileText className="w-4 h-4 text-gray-400" />
                       <span className="capitalize">{course.type}</span>
                     </div>
                   </div>
+
                 </CardContent>
               </Card>
             </motion.div>
           </div>
+
         </div>
       </div>
     </div>

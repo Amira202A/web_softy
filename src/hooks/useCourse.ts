@@ -299,6 +299,11 @@ export function useEnrolledCourses(userId: string | undefined) {
                 } as StudentCourseProgress)
               : null;
 
+              console.log({
+                course,
+                progress
+              }, "use Courses")
+
             return {
               ...course,
               progress,

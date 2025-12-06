@@ -46,9 +46,9 @@ function StudentDashboard() {
   const { data: quizResults } = useUserQuizResults(user?.id);
 
   const firstName = user?.displayName?.split(" ")[0] || "Student";
-
   // Calculate stats from real data
   const totalCourses = enrolledCourses?.length ?? 0;
+  console.log(totalCourses)
   const completedCourses =
     enrolledCourses?.filter((c) => c.progress?.percentComplete === 100)
       .length ?? 0;
