@@ -14,7 +14,6 @@ import {
   Users,
   Play,
   ChevronRight,
-  Star,
   CheckCircle,
 } from "lucide-react";
 import { PublicLayout } from "@/components/layouts/PublicLayout";
@@ -27,29 +26,21 @@ function LandingPage() {
   return (
     <PublicLayout>
       <div className="bg-linear-to-b from-background to-secondary/20">
-
         {/* ---------------------- HERO SECTION ---------------------- */}
         <section className="relative pt-16 pb-20 px-4 overflow-hidden">
-
           {/* Background bubbles */}
           <div className="absolute inset-0 -z-10">
             <div className="absolute top-20 left-1/4 h-72 w-72 rounded-full bg-purple-500/20 blur-3xl" />
             <div className="absolute top-40 right-1/4 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl" />
           </div>
 
-          {/* ⭐ TOP RIGHT BROWSE COURSES BUTTON */}
-          <div className="absolute right-6 top-6">
-            <a
-              href="/courses"
-              className="text-sm font-semibold text-primary hover:underline"
-            >
-              Browse Courses
-            </a>
-          </div>
-
           <div className="container mx-auto text-center">
-
-            <motion.div variants={heroHeadline} initial="initial" animate="animate" className="mb-4">
+            <motion.div
+              variants={heroHeadline}
+              initial="initial"
+              animate="animate"
+              className="mb-4"
+            >
               <span className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
                 ✨ Modern Learning Platform
               </span>
@@ -77,60 +68,36 @@ function LandingPage() {
               engaging quizzes, and personalized progress tracking.
             </motion.p>
 
-            {/* ⭐ MAIN BUTTONS (SIGN UP — BROWSE COURSES — SIGN IN) */}
+            {/* STATISTICS */}
             <motion.div
-              variants={heroSubtitle}
+              variants={staggerContainer}
               initial="initial"
               animate="animate"
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+              className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0"
             >
-             
-
-              {/* BROWSE COURSES */}
-              <Button
-                size="xl"
-                className="bg-green-600 hover:bg-green-700 text-white"
-                asChild
-              >
-                <a href="/courses" className="gap-2">
-                  Browse Courses
-                </a>
-              </Button>
-
-              
-            </motion.div>
-
-         {/* STATISTICS */}
-<motion.div
-  variants={staggerContainer}
-  initial="initial"
-  animate="animate"
-  className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0"
->
-  {[
-    { value: "10K+", label: "Students" },
-    { value: "500+", label: "Courses" },
-    { value: "50+", label: "Instructors" },
-    { value: "4.9", label: "Average Rating" },
-  ].map((stat, index) => (
-    <motion.div
-      key={stat.label}
-      variants={staggerItem}
-      className={`
+              {[
+                { value: "10K+", label: "Students" },
+                { value: "500+", label: "Courses" },
+                { value: "50+", label: "Instructors" },
+                { value: "4.9", label: "Average Rating" },
+              ].map((stat, index) => (
+                <motion.div
+                  key={stat.label}
+                  variants={staggerItem}
+                  className={`
         text-center py-4 
         ${index !== 0 ? "md:border-l" : ""} 
         ${index !== 3 ? "md:border-r" : ""} 
         border-gray-200
       `}
-    >
-      <p className="text-3xl md:text-4xl font-bold bg-linear-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">
-        {stat.value}
-      </p>
-      <p className="text-sm text-muted-foreground">{stat.label}</p>
-    </motion.div>
-  ))}
-</motion.div>
-
+                >
+                  <p className="text-3xl md:text-4xl font-bold bg-linear-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">
+                    {stat.value}
+                  </p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                </motion.div>
+              ))}
+            </motion.div>
           </div>
         </section>
 
@@ -171,9 +138,7 @@ function LandingPage() {
                   <h3 className="mb-2 text-xl font-semibold">
                     {feature.title}
                   </h3>
-                  <p className="text-muted-foreground">
-                    {feature.description}
-                  </p>
+                  <p className="text-muted-foreground">{feature.description}</p>
                 </motion.div>
               ))}
             </div>
@@ -189,7 +154,6 @@ function LandingPage() {
             className="container mx-auto"
           >
             <div className="relative rounded-3xl bg-linear-to-r from-indigo-500 via-purple-500 to-pink-500 p-12 text-center text-white overflow-hidden">
-
               <div className="relative z-10">
                 <h2 className="text-3xl md:text-4xl font-bold mb-4">
                   Ready to start learning?
@@ -205,10 +169,7 @@ function LandingPage() {
                     <ChevronRight className="h-5 w-5" />
                   </a>
                 </Button>
-
-                
               </div>
-
             </div>
           </motion.div>
         </section>
@@ -221,12 +182,14 @@ function LandingPage() {
 const features = [
   {
     title: "Interactive Courses",
-    description: "HD videos, PDFs, and practical exercises for comprehensive learning.",
+    description:
+      "HD videos, PDFs, and practical exercises for comprehensive learning.",
     icon: BookOpen,
   },
   {
     title: "Quizzes & Assessments",
-    description: "Test your knowledge with interactive quizzes and get instant feedback.",
+    description:
+      "Test your knowledge with interactive quizzes and get instant feedback.",
     icon: GraduationCap,
   },
   {
