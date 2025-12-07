@@ -23,7 +23,7 @@ export const Route = createLazyFileRoute("/checkout/success")({
 });
 
 interface PaymentSearchParams {
-  token?: string;
+  payment_token?: string;
   payment_ref?: string;
 }
 
@@ -41,7 +41,7 @@ function CheckoutSuccessPage() {
 
   useEffect(() => {
     const verifyPayment = async () => {
-      const token = search?.token;
+      const token = search?.payment_token;
       const paymentRef = search?.payment_ref;
       const paymeeToken = token || paymentRef;
 

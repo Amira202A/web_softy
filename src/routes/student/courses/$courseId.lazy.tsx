@@ -1,15 +1,8 @@
 import { createLazyFileRoute, useParams, Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Play,
-  Pause,
   SkipForward,
-  SkipBack,
-  Volume2,
-  VolumeX,
-  Maximize,
   CheckCircle,
-  Circle,
   ChevronDown,
   ChevronUp,
   MessageSquare,
@@ -19,114 +12,21 @@ import {
   Home,
   BookOpen,
   HelpCircle,
-  Settings,
   AlertCircle,
 } from "lucide-react";
-import { useState, useRef, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
-import {
-  useCourse,
-  useModulesByCourse,
-  useContentsByModule,
-  useProgress,
-} from "@/hooks";
-import type { Module, Content } from "@/types";
+
+import { useCourse, useModulesByCourse, useProgress } from "@/hooks";
+import type { Module } from "@/types";
+import { ModuleContents } from "@/components/modules/ModuleContents";
 
 export const Route = createLazyFileRoute("/student/courses/$courseId")({
   component: CoursePlayerPage,
 });
-
-// Helper to format duration in seconds to mm:ss
-function formatDuration(seconds?: number): string {
-  if (!seconds) return "--:--";
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins}:${secs.toString().padStart(2, "0")}`;
-}
-
-// Component to fetch and display module contents
-function ModuleContents({
-  moduleId,
-  completedContentIds,
-  currentContentId,
-  onSelectContent,
-}: {
-  moduleId: string;
-  completedContentIds: string[];
-  currentContentId: string | null;
-  onSelectContent: (contentId: string) => void;
-}) {
-  const { data: contents, isLoading } = useContentsByModule(moduleId);
-
-  if (isLoading) {
-    return (
-      <div className="px-4 py-2 space-y-2">
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-10 w-full" />
-      </div>
-    );
-  }
-
-  if (!contents || contents.length === 0) {
-    return (
-      <div className="px-4 py-3 text-sm text-muted-foreground">
-        No content available
-      </div>
-    );
-  }
-
-  return (
-    <>
-      {contents.map((content: Content) => {
-        const isCompleted = completedContentIds.includes(content.id);
-        const isCurrent = content.id === currentContentId;
-
-        return (
-          <button
-            key={content.id}
-            onClick={() => onSelectContent(content.id)}
-            className={cn(
-              "w-full px-4 py-3 flex items-center gap-3 hover:bg-muted/50 transition-colors text-left",
-              isCurrent &&
-                "bg-indigo-50 dark:bg-indigo-950/30 border-l-2 border-indigo-500"
-            )}
-          >
-            {isCompleted ? (
-              <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
-            ) : isCurrent ? (
-              <Play className="h-4 w-4 text-indigo-500 shrink-0" />
-            ) : (
-              <Circle className="h-4 w-4 text-muted-foreground shrink-0" />
-            )}
-            <div className="flex-1 min-w-0">
-              <p
-                className={cn(
-                  "text-sm line-clamp-1",
-                  isCurrent &&
-                    "font-medium text-indigo-600 dark:text-indigo-400"
-                )}
-              >
-                {content.title}
-              </p>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
-                {content.type === "video" && <Play className="h-3 w-3" />}
-                {content.type === "pdf" && <FileText className="h-3 w-3" />}
-                {content.type === "exercise" && (
-                  <BookOpen className="h-3 w-3" />
-                )}
-                <span>{formatDuration(content.durationSeconds)}</span>
-              </div>
-            </div>
-          </button>
-        );
-      })}
-    </>
-  );
-}
 
 function CoursePlayerPage() {
   const { courseId } = useParams({
@@ -148,20 +48,15 @@ function CoursePlayerPage() {
   // UI state
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [expandedModules, setExpandedModules] = useState<string[]>([]);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [videoProgress, setVideoProgress] = useState(35);
   const [showResources, setShowResources] = useState(false);
   const [selectedContentId, setSelectedContentId] = useState<string | null>(
     null
   );
-  const videoRef = useRef<HTMLDivElement>(null);
 
   const modules = modulesData ?? [];
   const completedContentIds = progressHook.completedContentIds ?? [];
   const currentContentIdFromProgress =
     progressHook.progress?.currentContentId ?? selectedContentId;
-
   // Find current content title for display
   const currentContentTitle = useMemo(() => {
     // Find the first incomplete content or the current one from progress
@@ -309,108 +204,6 @@ function CoursePlayerPage() {
       <div className="flex-1 flex overflow-hidden">
         {/* Main Content */}
         <main className="flex-1 flex flex-col overflow-hidden">
-          {/* Video Player */}
-          <div
-            ref={videoRef}
-            className="relative aspect-video bg-black shrink-0"
-          >
-            <div className="absolute inset-0 flex items-center justify-center">
-              {/* Placeholder for video */}
-              <div className="text-white/50 flex flex-col items-center gap-4">
-                <BookOpen className="h-16 w-16" />
-                <p className="text-lg">{currentContentTitle}</p>
-                <p className="text-sm">Video Player Placeholder</p>
-              </div>
-            </div>
-
-            {/* Video Controls */}
-            <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/80 to-transparent p-4">
-              {/* Progress Bar */}
-              <div className="mb-4">
-                <div
-                  className="h-1 bg-white/30 rounded-full cursor-pointer group"
-                  onClick={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const percent =
-                      ((e.clientX - rect.left) / rect.width) * 100;
-                    setVideoProgress(percent);
-                  }}
-                >
-                  <div
-                    className="h-full bg-indigo-500 rounded-full relative"
-                    style={{ width: `${videoProgress}%` }}
-                  >
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 h-3 w-3 bg-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </div>
-                </div>
-                <div className="flex justify-between text-xs text-white/70 mt-1">
-                  <span>3:45</span>
-                  <span>10:45</span>
-                </div>
-              </div>
-
-              {/* Control Buttons */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-white hover:bg-white/20"
-                  >
-                    <SkipBack className="h-5 w-5" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-white hover:bg-white/20 h-12 w-12"
-                    onClick={() => setIsPlaying(!isPlaying)}
-                  >
-                    {isPlaying ? (
-                      <Pause className="h-6 w-6" />
-                    ) : (
-                      <Play className="h-6 w-6" />
-                    )}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-white hover:bg-white/20"
-                  >
-                    <SkipForward className="h-5 w-5" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-white hover:bg-white/20"
-                    onClick={() => setIsMuted(!isMuted)}
-                  >
-                    {isMuted ? (
-                      <VolumeX className="h-5 w-5" />
-                    ) : (
-                      <Volume2 className="h-5 w-5" />
-                    )}
-                  </Button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-white hover:bg-white/20"
-                  >
-                    <Settings className="h-5 w-5" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-white hover:bg-white/20"
-                  >
-                    <Maximize className="h-5 w-5" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Lesson Info */}
           <div className="flex-1 overflow-auto p-4 md:p-6">
             <div className="max-w-4xl">

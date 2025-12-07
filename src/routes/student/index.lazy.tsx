@@ -41,14 +41,21 @@ function toDate(timestamp: FirestoreTimestamp | Date | undefined): Date {
 
 function StudentDashboard() {
   const { user } = useAuth();
-  const { data: enrolledCourses, isLoading: isLoadingCourses } =
-    useEnrolledCourses(user?.id);
+  const {
+    data: enrolledCourses,
+    isLoading: isLoadingCourses,
+    isError: isErrorCourses,
+    error: errorCourses,
+  } = useEnrolledCourses(user?.id);
   const { data: quizResults } = useUserQuizResults(user?.id);
+
+  if (isErrorCourses) {
+    return <div>Error loading courses: {errorCourses?.message}</div>;
+  }
 
   const firstName = user?.displayName?.split(" ")[0] || "Student";
   // Calculate stats from real data
   const totalCourses = enrolledCourses?.length ?? 0;
-  console.log(totalCourses)
   const completedCourses =
     enrolledCourses?.filter((c) => c.progress?.percentComplete === 100)
       .length ?? 0;

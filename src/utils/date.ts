@@ -7,6 +7,7 @@ import {
   isValid,
 } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import type { FirestoreTimestamp } from "@/types";
 
 // ============================================
 // Date Formatting
@@ -166,4 +167,20 @@ export function formatRelativeDate(date: Date): string {
   if (diffDays === 1) return "Yesterday";
   if (diffDays < 7) return `${diffDays} days ago`;
   return date.toLocaleDateString();
+}
+
+export function toDate(timestamp: FirestoreTimestamp | undefined): Date | null {
+  if (!timestamp) return null;
+  if (timestamp instanceof Date) return timestamp;
+  if (
+    typeof timestamp === "object" &&
+    "toDate" in timestamp &&
+    typeof timestamp.toDate === "function"
+  ) {
+    return timestamp.toDate();
+  }
+  if (typeof timestamp === "object" && "seconds" in timestamp) {
+    return new Date(timestamp.seconds * 1000);
+  }
+  return null;
 }

@@ -88,6 +88,10 @@ export function useProgress({ courseId, modules = [] }: UseProgressOptions) {
         });
       }
     },
+
+    onError: (error) => {
+      console.error("Error initializing progress:", error);
+    },
   });
 
   // Complete module

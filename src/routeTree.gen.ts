@@ -13,33 +13,30 @@ import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as BlockedRouteImport } from './routes/blocked'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TeacherIndexRouteImport } from './routes/teacher/index'
 import { Route as StudentIndexRouteImport } from './routes/student/index'
 import { Route as CoursesIndexRouteImport } from './routes/courses/index'
+import { Route as CheckoutIndexRouteImport } from './routes/checkout/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as TeacherSignupRouteImport } from './routes/teacher/signup'
 import { Route as TeacherQuizzesRouteImport } from './routes/teacher/quizzes'
 import { Route as TeacherCoursesRouteImport } from './routes/teacher/courses'
-import { Route as StudentCoursesRouteImport } from './routes/student/courses'
 import { Route as CoursesCourseIdRouteImport } from './routes/courses/$courseId'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout/success'
 import { Route as CheckoutCancelRouteImport } from './routes/checkout/cancel'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminSystemRouteImport } from './routes/admin/system'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
-import { Route as AdminRevenueRouteImport } from './routes/admin/revenue'
-import { Route as AdminPromotionsRouteImport } from './routes/admin/promotions'
-import { Route as AdminProfileRouteImport } from './routes/admin/profile'
-import { Route as AdminPaymentsRouteImport } from './routes/admin/payments'
-import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
-import { Route as AdminCoursesRouteImport } from './routes/admin/courses'
-import { Route as AdminAuditLogRouteImport } from './routes/admin/audit-log'
-import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
 import { Route as TeacherCoursesIndexRouteImport } from './routes/teacher/courses/index'
+import { Route as StudentCoursesIndexRouteImport } from './routes/student/courses/index'
+import { Route as AdminRevenueIndexRouteImport } from './routes/admin/revenue/index'
+import { Route as AdminPromotionsIndexRouteImport } from './routes/admin/promotions/index'
+import { Route as AdminProfileIndexRouteImport } from './routes/admin/profile/index'
+import { Route as AdminCoursesIndexRouteImport } from './routes/admin/courses/index'
+import { Route as AdminAnalyticsIndexRouteImport } from './routes/admin/analytics/index'
 import { Route as TeacherCoursesNewRouteImport } from './routes/teacher/courses/new'
 import { Route as StudentQuizQuizIdRouteImport } from './routes/student/quiz/$quizId'
 import { Route as StudentCoursesCourseIdRouteImport } from './routes/student/courses/$courseId'
@@ -68,11 +65,6 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 } as any).lazy(() =>
   import('./routes/forgot-password.lazy').then((d) => d.Route),
 )
-const CheckoutRoute = CheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/checkout.lazy').then((d) => d.Route))
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
@@ -103,6 +95,13 @@ const CoursesIndexRoute = CoursesIndexRouteImport.update({
   path: '/courses/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/courses/index.lazy').then((d) => d.Route))
+const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
+  id: '/checkout/',
+  path: '/checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/checkout/index.lazy').then((d) => d.Route),
+)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -129,13 +128,6 @@ const TeacherCoursesRoute = TeacherCoursesRouteImport.update({
 } as any).lazy(() =>
   import('./routes/teacher/courses.lazy').then((d) => d.Route),
 )
-const StudentCoursesRoute = StudentCoursesRouteImport.update({
-  id: '/student/courses',
-  path: '/student/courses',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/student/courses.lazy').then((d) => d.Route),
-)
 const CoursesCourseIdRoute = CoursesCourseIdRouteImport.update({
   id: '/courses/$courseId',
   path: '/courses/$courseId',
@@ -144,16 +136,16 @@ const CoursesCourseIdRoute = CoursesCourseIdRouteImport.update({
   import('./routes/courses/$courseId.lazy').then((d) => d.Route),
 )
 const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
-  id: '/success',
-  path: '/success',
-  getParentRoute: () => CheckoutRoute,
+  id: '/checkout/success',
+  path: '/checkout/success',
+  getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./routes/checkout/success.lazy').then((d) => d.Route),
 )
 const CheckoutCancelRoute = CheckoutCancelRouteImport.update({
-  id: '/cancel',
-  path: '/cancel',
-  getParentRoute: () => CheckoutRoute,
+  id: '/checkout/cancel',
+  path: '/checkout/cancel',
+  getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./routes/checkout/cancel.lazy').then((d) => d.Route),
 )
@@ -174,62 +166,54 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
 } as any).lazy(() =>
   import('./routes/admin/settings.lazy').then((d) => d.Route),
 )
-const AdminRevenueRoute = AdminRevenueRouteImport.update({
-  id: '/admin/revenue',
-  path: '/admin/revenue',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/admin/revenue.lazy').then((d) => d.Route))
-const AdminPromotionsRoute = AdminPromotionsRouteImport.update({
-  id: '/admin/promotions',
-  path: '/admin/promotions',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/admin/promotions.lazy').then((d) => d.Route),
-)
-const AdminProfileRoute = AdminProfileRouteImport.update({
-  id: '/admin/profile',
-  path: '/admin/profile',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/admin/profile.lazy').then((d) => d.Route))
-const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
-  id: '/admin/payments',
-  path: '/admin/payments',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/admin/payments.lazy').then((d) => d.Route),
-)
-const AdminModerationRoute = AdminModerationRouteImport.update({
-  id: '/admin/moderation',
-  path: '/admin/moderation',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/admin/moderation.lazy').then((d) => d.Route),
-)
-const AdminCoursesRoute = AdminCoursesRouteImport.update({
-  id: '/admin/courses',
-  path: '/admin/courses',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/admin/courses.lazy').then((d) => d.Route))
-const AdminAuditLogRoute = AdminAuditLogRouteImport.update({
-  id: '/admin/audit-log',
-  path: '/admin/audit-log',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/admin/audit-log.lazy').then((d) => d.Route),
-)
-const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
-  id: '/admin/analytics',
-  path: '/admin/analytics',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/admin/analytics.lazy').then((d) => d.Route),
-)
 const TeacherCoursesIndexRoute = TeacherCoursesIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => TeacherCoursesRoute,
 } as any).lazy(() =>
   import('./routes/teacher/courses/index.lazy').then((d) => d.Route),
+)
+const StudentCoursesIndexRoute = StudentCoursesIndexRouteImport.update({
+  id: '/student/courses/',
+  path: '/student/courses/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/student/courses/index.lazy').then((d) => d.Route),
+)
+const AdminRevenueIndexRoute = AdminRevenueIndexRouteImport.update({
+  id: '/admin/revenue/',
+  path: '/admin/revenue/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/admin/revenue/index.lazy').then((d) => d.Route),
+)
+const AdminPromotionsIndexRoute = AdminPromotionsIndexRouteImport.update({
+  id: '/admin/promotions/',
+  path: '/admin/promotions/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/admin/promotions/index.lazy').then((d) => d.Route),
+)
+const AdminProfileIndexRoute = AdminProfileIndexRouteImport.update({
+  id: '/admin/profile/',
+  path: '/admin/profile/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/admin/profile/index.lazy').then((d) => d.Route),
+)
+const AdminCoursesIndexRoute = AdminCoursesIndexRouteImport.update({
+  id: '/admin/courses/',
+  path: '/admin/courses/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/admin/courses/index.lazy').then((d) => d.Route),
+)
+const AdminAnalyticsIndexRoute = AdminAnalyticsIndexRouteImport.update({
+  id: '/admin/analytics/',
+  path: '/admin/analytics/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/admin/analytics/index.lazy').then((d) => d.Route),
 )
 const TeacherCoursesNewRoute = TeacherCoursesNewRouteImport.update({
   id: '/new',
@@ -246,9 +230,9 @@ const StudentQuizQuizIdRoute = StudentQuizQuizIdRouteImport.update({
   import('./routes/student/quiz/$quizId.lazy').then((d) => d.Route),
 )
 const StudentCoursesCourseIdRoute = StudentCoursesCourseIdRouteImport.update({
-  id: '/$courseId',
-  path: '/$courseId',
-  getParentRoute: () => StudentCoursesRoute,
+  id: '/student/courses/$courseId',
+  path: '/student/courses/$courseId',
+  getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./routes/student/courses/$courseId.lazy').then((d) => d.Route),
 )
@@ -275,36 +259,33 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/blocked': typeof BlockedRoute
   '/cart': typeof CartRoute
-  '/checkout': typeof CheckoutRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/unauthorized': typeof UnauthorizedRoute
-  '/admin/analytics': typeof AdminAnalyticsRoute
-  '/admin/audit-log': typeof AdminAuditLogRoute
-  '/admin/courses': typeof AdminCoursesRoute
-  '/admin/moderation': typeof AdminModerationRoute
-  '/admin/payments': typeof AdminPaymentsRoute
-  '/admin/profile': typeof AdminProfileRoute
-  '/admin/promotions': typeof AdminPromotionsRoute
-  '/admin/revenue': typeof AdminRevenueRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/users': typeof AdminUsersRoute
   '/checkout/cancel': typeof CheckoutCancelRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
-  '/student/courses': typeof StudentCoursesRouteWithChildren
   '/teacher/courses': typeof TeacherCoursesRouteWithChildren
   '/teacher/quizzes': typeof TeacherQuizzesRoute
   '/teacher/signup': typeof TeacherSignupRoute
   '/admin': typeof AdminIndexRoute
+  '/checkout': typeof CheckoutIndexRoute
   '/courses': typeof CoursesIndexRoute
   '/student': typeof StudentIndexRoute
   '/teacher': typeof TeacherIndexRoute
   '/student/courses/$courseId': typeof StudentCoursesCourseIdRoute
   '/student/quiz/$quizId': typeof StudentQuizQuizIdRoute
   '/teacher/courses/new': typeof TeacherCoursesNewRoute
+  '/admin/analytics': typeof AdminAnalyticsIndexRoute
+  '/admin/courses': typeof AdminCoursesIndexRoute
+  '/admin/profile': typeof AdminProfileIndexRoute
+  '/admin/promotions': typeof AdminPromotionsIndexRoute
+  '/admin/revenue': typeof AdminRevenueIndexRoute
+  '/student/courses': typeof StudentCoursesIndexRoute
   '/teacher/courses/': typeof TeacherCoursesIndexRoute
   '/teacher/courses/$courseId/analytics': typeof TeacherCoursesCourseIdAnalyticsRoute
   '/teacher/courses/$courseId/edit': typeof TeacherCoursesCourseIdEditRoute
@@ -313,35 +294,32 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/blocked': typeof BlockedRoute
   '/cart': typeof CartRoute
-  '/checkout': typeof CheckoutRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/unauthorized': typeof UnauthorizedRoute
-  '/admin/analytics': typeof AdminAnalyticsRoute
-  '/admin/audit-log': typeof AdminAuditLogRoute
-  '/admin/courses': typeof AdminCoursesRoute
-  '/admin/moderation': typeof AdminModerationRoute
-  '/admin/payments': typeof AdminPaymentsRoute
-  '/admin/profile': typeof AdminProfileRoute
-  '/admin/promotions': typeof AdminPromotionsRoute
-  '/admin/revenue': typeof AdminRevenueRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/users': typeof AdminUsersRoute
   '/checkout/cancel': typeof CheckoutCancelRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
-  '/student/courses': typeof StudentCoursesRouteWithChildren
   '/teacher/quizzes': typeof TeacherQuizzesRoute
   '/teacher/signup': typeof TeacherSignupRoute
   '/admin': typeof AdminIndexRoute
+  '/checkout': typeof CheckoutIndexRoute
   '/courses': typeof CoursesIndexRoute
   '/student': typeof StudentIndexRoute
   '/teacher': typeof TeacherIndexRoute
   '/student/courses/$courseId': typeof StudentCoursesCourseIdRoute
   '/student/quiz/$quizId': typeof StudentQuizQuizIdRoute
   '/teacher/courses/new': typeof TeacherCoursesNewRoute
+  '/admin/analytics': typeof AdminAnalyticsIndexRoute
+  '/admin/courses': typeof AdminCoursesIndexRoute
+  '/admin/profile': typeof AdminProfileIndexRoute
+  '/admin/promotions': typeof AdminPromotionsIndexRoute
+  '/admin/revenue': typeof AdminRevenueIndexRoute
+  '/student/courses': typeof StudentCoursesIndexRoute
   '/teacher/courses': typeof TeacherCoursesIndexRoute
   '/teacher/courses/$courseId/analytics': typeof TeacherCoursesCourseIdAnalyticsRoute
   '/teacher/courses/$courseId/edit': typeof TeacherCoursesCourseIdEditRoute
@@ -351,36 +329,33 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/blocked': typeof BlockedRoute
   '/cart': typeof CartRoute
-  '/checkout': typeof CheckoutRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/unauthorized': typeof UnauthorizedRoute
-  '/admin/analytics': typeof AdminAnalyticsRoute
-  '/admin/audit-log': typeof AdminAuditLogRoute
-  '/admin/courses': typeof AdminCoursesRoute
-  '/admin/moderation': typeof AdminModerationRoute
-  '/admin/payments': typeof AdminPaymentsRoute
-  '/admin/profile': typeof AdminProfileRoute
-  '/admin/promotions': typeof AdminPromotionsRoute
-  '/admin/revenue': typeof AdminRevenueRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/users': typeof AdminUsersRoute
   '/checkout/cancel': typeof CheckoutCancelRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/courses/$courseId': typeof CoursesCourseIdRoute
-  '/student/courses': typeof StudentCoursesRouteWithChildren
   '/teacher/courses': typeof TeacherCoursesRouteWithChildren
   '/teacher/quizzes': typeof TeacherQuizzesRoute
   '/teacher/signup': typeof TeacherSignupRoute
   '/admin/': typeof AdminIndexRoute
+  '/checkout/': typeof CheckoutIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/student/': typeof StudentIndexRoute
   '/teacher/': typeof TeacherIndexRoute
   '/student/courses/$courseId': typeof StudentCoursesCourseIdRoute
   '/student/quiz/$quizId': typeof StudentQuizQuizIdRoute
   '/teacher/courses/new': typeof TeacherCoursesNewRoute
+  '/admin/analytics/': typeof AdminAnalyticsIndexRoute
+  '/admin/courses/': typeof AdminCoursesIndexRoute
+  '/admin/profile/': typeof AdminProfileIndexRoute
+  '/admin/promotions/': typeof AdminPromotionsIndexRoute
+  '/admin/revenue/': typeof AdminRevenueIndexRoute
+  '/student/courses/': typeof StudentCoursesIndexRoute
   '/teacher/courses/': typeof TeacherCoursesIndexRoute
   '/teacher/courses/$courseId/analytics': typeof TeacherCoursesCourseIdAnalyticsRoute
   '/teacher/courses/$courseId/edit': typeof TeacherCoursesCourseIdEditRoute
@@ -391,36 +366,33 @@ export interface FileRouteTypes {
     | '/'
     | '/blocked'
     | '/cart'
-    | '/checkout'
     | '/forgot-password'
     | '/login'
     | '/signup'
     | '/unauthorized'
-    | '/admin/analytics'
-    | '/admin/audit-log'
-    | '/admin/courses'
-    | '/admin/moderation'
-    | '/admin/payments'
-    | '/admin/profile'
-    | '/admin/promotions'
-    | '/admin/revenue'
     | '/admin/settings'
     | '/admin/system'
     | '/admin/users'
     | '/checkout/cancel'
     | '/checkout/success'
     | '/courses/$courseId'
-    | '/student/courses'
     | '/teacher/courses'
     | '/teacher/quizzes'
     | '/teacher/signup'
     | '/admin'
+    | '/checkout'
     | '/courses'
     | '/student'
     | '/teacher'
     | '/student/courses/$courseId'
     | '/student/quiz/$quizId'
     | '/teacher/courses/new'
+    | '/admin/analytics'
+    | '/admin/courses'
+    | '/admin/profile'
+    | '/admin/promotions'
+    | '/admin/revenue'
+    | '/student/courses'
     | '/teacher/courses/'
     | '/teacher/courses/$courseId/analytics'
     | '/teacher/courses/$courseId/edit'
@@ -429,35 +401,32 @@ export interface FileRouteTypes {
     | '/'
     | '/blocked'
     | '/cart'
-    | '/checkout'
     | '/forgot-password'
     | '/login'
     | '/signup'
     | '/unauthorized'
-    | '/admin/analytics'
-    | '/admin/audit-log'
-    | '/admin/courses'
-    | '/admin/moderation'
-    | '/admin/payments'
-    | '/admin/profile'
-    | '/admin/promotions'
-    | '/admin/revenue'
     | '/admin/settings'
     | '/admin/system'
     | '/admin/users'
     | '/checkout/cancel'
     | '/checkout/success'
     | '/courses/$courseId'
-    | '/student/courses'
     | '/teacher/quizzes'
     | '/teacher/signup'
     | '/admin'
+    | '/checkout'
     | '/courses'
     | '/student'
     | '/teacher'
     | '/student/courses/$courseId'
     | '/student/quiz/$quizId'
     | '/teacher/courses/new'
+    | '/admin/analytics'
+    | '/admin/courses'
+    | '/admin/profile'
+    | '/admin/promotions'
+    | '/admin/revenue'
+    | '/student/courses'
     | '/teacher/courses'
     | '/teacher/courses/$courseId/analytics'
     | '/teacher/courses/$courseId/edit'
@@ -466,36 +435,33 @@ export interface FileRouteTypes {
     | '/'
     | '/blocked'
     | '/cart'
-    | '/checkout'
     | '/forgot-password'
     | '/login'
     | '/signup'
     | '/unauthorized'
-    | '/admin/analytics'
-    | '/admin/audit-log'
-    | '/admin/courses'
-    | '/admin/moderation'
-    | '/admin/payments'
-    | '/admin/profile'
-    | '/admin/promotions'
-    | '/admin/revenue'
     | '/admin/settings'
     | '/admin/system'
     | '/admin/users'
     | '/checkout/cancel'
     | '/checkout/success'
     | '/courses/$courseId'
-    | '/student/courses'
     | '/teacher/courses'
     | '/teacher/quizzes'
     | '/teacher/signup'
     | '/admin/'
+    | '/checkout/'
     | '/courses/'
     | '/student/'
     | '/teacher/'
     | '/student/courses/$courseId'
     | '/student/quiz/$quizId'
     | '/teacher/courses/new'
+    | '/admin/analytics/'
+    | '/admin/courses/'
+    | '/admin/profile/'
+    | '/admin/promotions/'
+    | '/admin/revenue/'
+    | '/student/courses/'
     | '/teacher/courses/'
     | '/teacher/courses/$courseId/analytics'
     | '/teacher/courses/$courseId/edit'
@@ -505,32 +471,32 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BlockedRoute: typeof BlockedRoute
   CartRoute: typeof CartRoute
-  CheckoutRoute: typeof CheckoutRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
-  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
-  AdminAuditLogRoute: typeof AdminAuditLogRoute
-  AdminCoursesRoute: typeof AdminCoursesRoute
-  AdminModerationRoute: typeof AdminModerationRoute
-  AdminPaymentsRoute: typeof AdminPaymentsRoute
-  AdminProfileRoute: typeof AdminProfileRoute
-  AdminPromotionsRoute: typeof AdminPromotionsRoute
-  AdminRevenueRoute: typeof AdminRevenueRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSystemRoute: typeof AdminSystemRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  CheckoutCancelRoute: typeof CheckoutCancelRoute
+  CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   CoursesCourseIdRoute: typeof CoursesCourseIdRoute
-  StudentCoursesRoute: typeof StudentCoursesRouteWithChildren
   TeacherCoursesRoute: typeof TeacherCoursesRouteWithChildren
   TeacherQuizzesRoute: typeof TeacherQuizzesRoute
   TeacherSignupRoute: typeof TeacherSignupRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  CheckoutIndexRoute: typeof CheckoutIndexRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
   StudentIndexRoute: typeof StudentIndexRoute
   TeacherIndexRoute: typeof TeacherIndexRoute
+  StudentCoursesCourseIdRoute: typeof StudentCoursesCourseIdRoute
   StudentQuizQuizIdRoute: typeof StudentQuizQuizIdRoute
+  AdminAnalyticsIndexRoute: typeof AdminAnalyticsIndexRoute
+  AdminCoursesIndexRoute: typeof AdminCoursesIndexRoute
+  AdminProfileIndexRoute: typeof AdminProfileIndexRoute
+  AdminPromotionsIndexRoute: typeof AdminPromotionsIndexRoute
+  AdminRevenueIndexRoute: typeof AdminRevenueIndexRoute
+  StudentCoursesIndexRoute: typeof StudentCoursesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -561,13 +527,6 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkout': {
-      id: '/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -612,6 +571,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/': {
+      id: '/checkout/'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/admin'
@@ -640,13 +606,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeacherCoursesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/student/courses': {
-      id: '/student/courses'
-      path: '/student/courses'
-      fullPath: '/student/courses'
-      preLoaderRoute: typeof StudentCoursesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/courses/$courseId': {
       id: '/courses/$courseId'
       path: '/courses/$courseId'
@@ -656,17 +615,17 @@ declare module '@tanstack/react-router' {
     }
     '/checkout/success': {
       id: '/checkout/success'
-      path: '/success'
+      path: '/checkout/success'
       fullPath: '/checkout/success'
       preLoaderRoute: typeof CheckoutSuccessRouteImport
-      parentRoute: typeof CheckoutRoute
+      parentRoute: typeof rootRouteImport
     }
     '/checkout/cancel': {
       id: '/checkout/cancel'
-      path: '/cancel'
+      path: '/checkout/cancel'
       fullPath: '/checkout/cancel'
       preLoaderRoute: typeof CheckoutCancelRouteImport
-      parentRoute: typeof CheckoutRoute
+      parentRoute: typeof rootRouteImport
     }
     '/admin/users': {
       id: '/admin/users'
@@ -689,68 +648,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/revenue': {
-      id: '/admin/revenue'
-      path: '/admin/revenue'
-      fullPath: '/admin/revenue'
-      preLoaderRoute: typeof AdminRevenueRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/promotions': {
-      id: '/admin/promotions'
-      path: '/admin/promotions'
-      fullPath: '/admin/promotions'
-      preLoaderRoute: typeof AdminPromotionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/profile': {
-      id: '/admin/profile'
-      path: '/admin/profile'
-      fullPath: '/admin/profile'
-      preLoaderRoute: typeof AdminProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/payments': {
-      id: '/admin/payments'
-      path: '/admin/payments'
-      fullPath: '/admin/payments'
-      preLoaderRoute: typeof AdminPaymentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/moderation': {
-      id: '/admin/moderation'
-      path: '/admin/moderation'
-      fullPath: '/admin/moderation'
-      preLoaderRoute: typeof AdminModerationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/courses': {
-      id: '/admin/courses'
-      path: '/admin/courses'
-      fullPath: '/admin/courses'
-      preLoaderRoute: typeof AdminCoursesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/audit-log': {
-      id: '/admin/audit-log'
-      path: '/admin/audit-log'
-      fullPath: '/admin/audit-log'
-      preLoaderRoute: typeof AdminAuditLogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/analytics': {
-      id: '/admin/analytics'
-      path: '/admin/analytics'
-      fullPath: '/admin/analytics'
-      preLoaderRoute: typeof AdminAnalyticsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/teacher/courses/': {
       id: '/teacher/courses/'
       path: '/'
       fullPath: '/teacher/courses/'
       preLoaderRoute: typeof TeacherCoursesIndexRouteImport
       parentRoute: typeof TeacherCoursesRoute
+    }
+    '/student/courses/': {
+      id: '/student/courses/'
+      path: '/student/courses'
+      fullPath: '/student/courses'
+      preLoaderRoute: typeof StudentCoursesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/revenue/': {
+      id: '/admin/revenue/'
+      path: '/admin/revenue'
+      fullPath: '/admin/revenue'
+      preLoaderRoute: typeof AdminRevenueIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/promotions/': {
+      id: '/admin/promotions/'
+      path: '/admin/promotions'
+      fullPath: '/admin/promotions'
+      preLoaderRoute: typeof AdminPromotionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/profile/': {
+      id: '/admin/profile/'
+      path: '/admin/profile'
+      fullPath: '/admin/profile'
+      preLoaderRoute: typeof AdminProfileIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/courses/': {
+      id: '/admin/courses/'
+      path: '/admin/courses'
+      fullPath: '/admin/courses'
+      preLoaderRoute: typeof AdminCoursesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/analytics/': {
+      id: '/admin/analytics/'
+      path: '/admin/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/teacher/courses/new': {
       id: '/teacher/courses/new'
@@ -768,10 +713,10 @@ declare module '@tanstack/react-router' {
     }
     '/student/courses/$courseId': {
       id: '/student/courses/$courseId'
-      path: '/$courseId'
+      path: '/student/courses/$courseId'
       fullPath: '/student/courses/$courseId'
       preLoaderRoute: typeof StudentCoursesCourseIdRouteImport
-      parentRoute: typeof StudentCoursesRoute
+      parentRoute: typeof rootRouteImport
     }
     '/teacher/courses/$courseId/edit': {
       id: '/teacher/courses/$courseId/edit'
@@ -789,32 +734,6 @@ declare module '@tanstack/react-router' {
     }
   }
 }
-
-interface CheckoutRouteChildren {
-  CheckoutCancelRoute: typeof CheckoutCancelRoute
-  CheckoutSuccessRoute: typeof CheckoutSuccessRoute
-}
-
-const CheckoutRouteChildren: CheckoutRouteChildren = {
-  CheckoutCancelRoute: CheckoutCancelRoute,
-  CheckoutSuccessRoute: CheckoutSuccessRoute,
-}
-
-const CheckoutRouteWithChildren = CheckoutRoute._addFileChildren(
-  CheckoutRouteChildren,
-)
-
-interface StudentCoursesRouteChildren {
-  StudentCoursesCourseIdRoute: typeof StudentCoursesCourseIdRoute
-}
-
-const StudentCoursesRouteChildren: StudentCoursesRouteChildren = {
-  StudentCoursesCourseIdRoute: StudentCoursesCourseIdRoute,
-}
-
-const StudentCoursesRouteWithChildren = StudentCoursesRoute._addFileChildren(
-  StudentCoursesRouteChildren,
-)
 
 interface TeacherCoursesRouteChildren {
   TeacherCoursesNewRoute: typeof TeacherCoursesNewRoute
@@ -838,32 +757,32 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BlockedRoute: BlockedRoute,
   CartRoute: CartRoute,
-  CheckoutRoute: CheckoutRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
   UnauthorizedRoute: UnauthorizedRoute,
-  AdminAnalyticsRoute: AdminAnalyticsRoute,
-  AdminAuditLogRoute: AdminAuditLogRoute,
-  AdminCoursesRoute: AdminCoursesRoute,
-  AdminModerationRoute: AdminModerationRoute,
-  AdminPaymentsRoute: AdminPaymentsRoute,
-  AdminProfileRoute: AdminProfileRoute,
-  AdminPromotionsRoute: AdminPromotionsRoute,
-  AdminRevenueRoute: AdminRevenueRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSystemRoute: AdminSystemRoute,
   AdminUsersRoute: AdminUsersRoute,
+  CheckoutCancelRoute: CheckoutCancelRoute,
+  CheckoutSuccessRoute: CheckoutSuccessRoute,
   CoursesCourseIdRoute: CoursesCourseIdRoute,
-  StudentCoursesRoute: StudentCoursesRouteWithChildren,
   TeacherCoursesRoute: TeacherCoursesRouteWithChildren,
   TeacherQuizzesRoute: TeacherQuizzesRoute,
   TeacherSignupRoute: TeacherSignupRoute,
   AdminIndexRoute: AdminIndexRoute,
+  CheckoutIndexRoute: CheckoutIndexRoute,
   CoursesIndexRoute: CoursesIndexRoute,
   StudentIndexRoute: StudentIndexRoute,
   TeacherIndexRoute: TeacherIndexRoute,
+  StudentCoursesCourseIdRoute: StudentCoursesCourseIdRoute,
   StudentQuizQuizIdRoute: StudentQuizQuizIdRoute,
+  AdminAnalyticsIndexRoute: AdminAnalyticsIndexRoute,
+  AdminCoursesIndexRoute: AdminCoursesIndexRoute,
+  AdminProfileIndexRoute: AdminProfileIndexRoute,
+  AdminPromotionsIndexRoute: AdminPromotionsIndexRoute,
+  AdminRevenueIndexRoute: AdminRevenueIndexRoute,
+  StudentCoursesIndexRoute: StudentCoursesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
