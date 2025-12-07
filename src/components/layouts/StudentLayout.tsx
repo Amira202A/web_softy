@@ -29,7 +29,6 @@ const studentNavLinks = [
   { to: "/student", icon: Home, label: "Dashboard" },
   { to: "/courses", icon: LibraryBig, label: "Courses" },
   { to: "/student/courses", icon: BookOpen, label: "My Courses" },
-  { to: "/student/progress", icon: GraduationCap, label: "Progress" },
   { to: "/student/certificates", icon: Trophy, label: "Certificates" },
   { to: "/cart", icon: ShoppingCart, label: "Cart" },
 
