@@ -39,47 +39,47 @@ export function usePayment(paymentId: string | undefined) {
     queryKey: paymentKeys.detail(paymentId ?? ""),
     queryFn: () => getPayment(paymentId!),
     enabled: !!paymentId,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 5,
   });
 }
 
 /**
- * Hook to get a payment by provider reference (Paymee token)
+ * Hook to get a payment by provider reference
  */
 export function usePaymentByProviderRef(providerRef: string | undefined) {
   return useQuery({
     queryKey: [...paymentKeys.all, "providerRef", providerRef] as const,
     queryFn: () => getPaymentByProviderRef(providerRef!),
     enabled: !!providerRef,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 5,
   });
 }
 
 /**
- * Hook to get all payments with optional filters
+ * Hook to get all payments list
  */
 export function usePayments(options?: PaymentListOptions) {
   return useQuery({
     queryKey: paymentKeys.list(options),
     queryFn: () => listPayments(options),
-    staleTime: 1000 * 60 * 2, // 2 minutes
+    staleTime: 1000 * 60 * 2,
   });
 }
 
 /**
- * Hook to get payments for a specific user
+ * Hook to get user payments
  */
 export function useUserPayments(userId: string | undefined) {
   return useQuery({
     queryKey: paymentKeys.byUser(userId ?? ""),
     queryFn: () => getUserPayments(userId!),
     enabled: !!userId,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 5,
   });
 }
 
 /**
- * Hook to get payment statistics
+ * Hook to get payment stats
  */
 export function usePaymentStats(options?: {
   startDate?: Date;
@@ -88,12 +88,12 @@ export function usePaymentStats(options?: {
   return useQuery({
     queryKey: paymentKeys.stats(options),
     queryFn: () => getPaymentStats(options),
-    staleTime: 1000 * 60 * 10, // 10 minutes
+    staleTime: 1000 * 60 * 10,
   });
 }
 
 /**
- * Hook to create a new payment
+ * Hook to create a payment
  */
 export function useCreatePayment() {
   const queryClient = useQueryClient();
@@ -101,15 +101,12 @@ export function useCreatePayment() {
   return useMutation({
     mutationFn: (data: CreatePaymentInput) => createPayment(data),
     onSuccess: (_paymentId, variables) => {
-      // Invalidate user payments
       queryClient.invalidateQueries({
         queryKey: paymentKeys.byUser(variables.userId),
       });
-      // Invalidate all payments list
       queryClient.invalidateQueries({
         queryKey: paymentKeys.lists(),
       });
-      // Invalidate stats
       queryClient.invalidateQueries({
         queryKey: paymentKeys.stats(),
       });
@@ -137,15 +134,12 @@ export function useUpdatePaymentStatus() {
     }) =>
       updatePaymentStatus(paymentId, status, providerReference, rawResponse),
     onSuccess: (_result, variables) => {
-      // Invalidate the specific payment
       queryClient.invalidateQueries({
         queryKey: paymentKeys.detail(variables.paymentId),
       });
-      // Invalidate all payments list
       queryClient.invalidateQueries({
         queryKey: paymentKeys.lists(),
       });
-      // Invalidate stats
       queryClient.invalidateQueries({
         queryKey: paymentKeys.stats(),
       });
@@ -154,7 +148,7 @@ export function useUpdatePaymentStatus() {
 }
 
 /**
- * Hook to retry a failed payment
+ * Hook to retry payment
  */
 export function useRetryPayment() {
   const queryClient = useQueryClient();
@@ -162,11 +156,9 @@ export function useRetryPayment() {
   return useMutation({
     mutationFn: (paymentId: string) => retryPayment(paymentId),
     onSuccess: (_result, paymentId) => {
-      // Invalidate the specific payment
       queryClient.invalidateQueries({
         queryKey: paymentKeys.detail(paymentId),
       });
-      // Invalidate all payments list
       queryClient.invalidateQueries({
         queryKey: paymentKeys.lists(),
       });
@@ -175,7 +167,7 @@ export function useRetryPayment() {
 }
 
 /**
- * Hook to complete payment and unlock courses
+ * Hook to complete payment
  */
 export function useCompletePayment() {
   const queryClient = useQueryClient();
@@ -191,18 +183,62 @@ export function useCompletePayment() {
       rawResponse?: Record<string, unknown>;
     }) => completePaymentAndUnlockCourses(paymentId, providerRef, rawResponse),
     onSuccess: (_result, variables) => {
-      // Invalidate the specific payment
       queryClient.invalidateQueries({
         queryKey: paymentKeys.detail(variables.paymentId),
       });
-      // Invalidate all payments list
       queryClient.invalidateQueries({
         queryKey: paymentKeys.lists(),
       });
-      // Invalidate stats
       queryClient.invalidateQueries({
         queryKey: paymentKeys.stats(),
       });
     },
   });
+}
+
+/* ---------------------------------------------------------
+   🔥 NEW : Hook Paymee checkout (frontend)
+----------------------------------------------------------*/
+export function usePaymeeCheckout() {
+  const { mutateAsync: create } = useCreatePayment();
+
+  const startPaymeePayment = async ({
+    amount,
+    userId,
+    courseId,
+  }: {
+    amount: number;
+    userId: string;
+    courseId: string;
+  }) => {
+    // 1️⃣ Enregistrer le paiement dans Firestore
+    const paymentId = await create({
+      amount,
+      userId,
+      courseId,
+      provider: "paymee",
+      status: "pending",
+    });
+
+    // 2️⃣ Appeler l’API Paymee
+    const res = await fetch("https://api.paymee.tn/v2/payments/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Token ${import.meta.env.VITE_PAYMEE_API_KEY}`,
+      },
+      body: JSON.stringify({
+        amount,
+        note: `Payment for course ${courseId}`,
+        back_url: `https://tonsite.com/payment/callback?pid=${paymentId}`,
+      }),
+    });
+
+    const data = await res.json();
+
+    // 3️⃣ Redirection Paymee
+    window.location.href = data.data.redirect_url;
+  };
+
+  return { startPaymeePayment };
 }
